@@ -1,0 +1,12 @@
+{
+  "name": "replay-v2",
+  "from": {
+    "tag": "main",
+    "arm": "agent_ready",
+    "docs": "pilot/docs/agent_ready.md"
+  },
+  "status": "awaiting approval",
+  "proposed": [
+    "breaks_when_flagsmith_down"
+  ]
+}

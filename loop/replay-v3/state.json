@@ -1,0 +1,12 @@
+{
+  "name": "replay-v3",
+  "from": {
+    "tag": "v2",
+    "arm": "agent_ready_v2",
+    "docs": "pilot/docs/agent_ready_v2.md"
+  },
+  "status": "awaiting approval",
+  "proposed": [
+    "new_identity_per_request"
+  ]
+}
