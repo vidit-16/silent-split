@@ -31,7 +31,8 @@ iteration. Everything else supports it.
 3. [ ] Rebuild `live_checklist.md` from the shipped checklist; commit; start experiment 7; run the
    official-prompt round through the docs server (target 25 per arm, 50 if credits allow).
 4. [ ] Upstream PR to Flagsmith's docs with the tested checklist (Thursday evening).
-5. [ ] Grader per-visitor trace; re-grade the showcase runs (no agent calls).
+5. [x] Grader per-visitor trace (validated on all five reference apps and three saved agent apps,
+   same verdicts as before). [ ] Re-grade the showcase runs once they are drawn by the published rule.
 6. [ ] Flagsmith as referee: a randomly drawn broken app and fixed app, each on its own fresh
    experiment, about 200 scripted visitors each; screenshots of Flagsmith's own results.
 7. [ ] Loop command: drafts the next docs edit from failed runs with evidence, waits for a human to
