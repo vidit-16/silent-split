@@ -17,7 +17,7 @@ Compiled 2026-11-24 from the WeMakeDevs hackathon page (Overview, Rules, Schedul
 | Team size | **1–4** (rules page; one blog says "any size" — rules win). One team per person, one project per team. Every member must register. |
 | Register | https://www.wemakedevs.org/hackathons/flagsmith (WeMakeDevs account → "Register now") |
 | Help | Flagsmith Discord: https://discord.gg/hFhxNtXzgm (team is active there all 4 days) |
-| Registered so far | ~4,000 (per Kunal at the 23 Nov kickoff; blog said 1,000+ a few days earlier) |
+| Registered so far | 5,999 on the live page (25 Nov evening); ~4,000 per Kunal at the 23 Nov kickoff |
 | Judging | Online and **public**: judges are named, you see your scores and judges' comments and can compare with others; all projects become public on the site after the event (webinar) |
 
 **The brief:** build a project with Flagsmith, use feature flags to ship it, and use **Experimentation** (Flagsmith's new A/B-testing product, Beta) to find out which version wins.
@@ -31,6 +31,7 @@ Enter **one** track; you are judged only in it. One winner per track, no runner-
 | **01 Test Something Real** | **$2,000 cash** | An app running a real A/B test with Flagsmith Experimentation. "The experiment is what counts, not the size of the app." Simulated traffic is fine. | Clear hypothesis; both versions behind a flag; metric from real events; results you can explain. One well-designed test > many features. |
 | **02 AI Agents & Feature Flags** | **$1,000 cash** | An agent/tool that operates Flagsmith for you (e.g. set up experiments from a prompt) | Uses Flagsmith **CLI, API or MCP server**; saves real time; **a human approves the changes** (show it in the video); clear output |
 | **03 Build on Open Source Flagsmith** | **PS5 + GTA 6 bundle** | Around **self-hosted** Flagsmith: integration, dashboard, plugin, starter template | Self-hosted; integrations/plugins/dev tooling; **easy for others to reuse** — README, sane defaults, working example matter more than extra features |
+| **04 Flagsmith Agent Skills** (added after 24 Nov) | **$500 cash** | An Agent Skill that takes a coding agent through a *whole* Flagsmith job with the Flagsmith CLI. Winning skills get merged into the official Flagsmith skills repo. | Completes the whole job; **token efficiency** (token count is judged, record it for the demo run); creative use of the CLI; safety around production changes |
 | Bonus | **AirPods** | Random draw among people who ⭐ star https://github.com/Flagsmith/flagsmith | — |
 
 ## 3. Judging (same scorecard for every track)
@@ -41,6 +42,14 @@ Enter **one** track; you are judged only in it. One winner per track, no runner-
 4. **Demo video** — shows the problem, what you built, how Flagsmith fits. The blog says it's **~25% of the score** and the only thing most judges watch fully. (Overview page lists no weights.)
 
 From the webinar: a deployed app earns extra points (not required). You're also asked to state which AI tools you used and how.
+
+**Re-checked on the live page, 25 Nov evening.** The scorecard is the same four items with no weights; the "~25% for the video" figure is only in the blog. Rules unchanged. New since 24 Nov:
+- Track 04 (above).
+- The front page now says: "Paste Flagsmith's setup prompt into Claude Code or any coding agent. It creates the flag, the metric and the experiment, and adds the code to your app after you approve it." The FAQ repeats it: "Flagsmith even has a setup prompt for coding agents."
+- FAQ, Track 01: "Focus on the experiment. One well-designed A/B test with a clear hypothesis and results you can explain counts for more than an app that uses lots of Flagsmith features. The app only needs to be real enough to run the test on."
+- FAQ, Track 01: simulated users and traffic are fine. The track tip also says to share the app widely enough that both versions get real traffic before Sunday.
+- Track 01 judging list: one experiment done well beats many features; a clear hypothesis; versions behind a flag; a metric from real events; results you can explain.
+- Resources add "How Flagsmith tests its own sign-up page".
 
 ## 4. Rules (all 12, condensed)
 
