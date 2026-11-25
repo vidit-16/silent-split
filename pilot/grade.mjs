@@ -26,12 +26,20 @@ const CLICKERS = 10;
 
 // ---------- recording proxy ----------
 function startProxy() {
-  const state = { down: false, batches: [], requests: [] };
+  const state = { down: false, batches: [], requests: [], identityLookups: [] };
   const server = http.createServer(async (req, res) => {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const body = Buffer.concat(chunks);
     state.requests.push({ method: req.method, url: req.url, t: Date.now() });
+    // Every identity the app asks Flagsmith about, with the time: the trace ties it to the visitor
+    // whose request was in flight.
+    const p = req.url.split('?')[0];
+    if (/\/v1\/identities\/?$/.test(p)) {
+      let identifier = new URL(req.url, 'http://x').searchParams.get('identifier');
+      if (!identifier) try { identifier = JSON.parse(body.toString('utf8'))?.identifier; } catch {}
+      if (identifier) state.identityLookups.push({ t: Date.now(), identifier: String(identifier) });
+    }
     if (state.down) {
       res.writeHead(503).end('down');
       return;
@@ -65,7 +73,10 @@ function startProxy() {
 
 // ---------- tiny browser ----------
 class Visitor {
-  constructor(base, i) { this.base = base; this.i = i; this.cookies = {}; }
+  constructor(base, i) { this.base = base; this.i = i; this.cookies = {}; this.requests = []; }
+  log(kind, t0, status, extra = {}) {
+    this.requests.push({ kind, t0, t1: Date.now(), status, ...extra });
+  }
   headers() {
     const c = Object.entries(this.cookies).map(([k, v]) => `${k}=${v}`).join('; ');
     return c ? { cookie: c } : {};
@@ -79,11 +90,15 @@ class Visitor {
   }
   async get(p = '/') {
     // A broken app (crash, hang, dropped socket) counts as a failed request, never a grader crash.
+    const t0 = Date.now();
     try {
       const res = await fetch(this.base + p, { headers: this.headers(), redirect: 'manual', signal: AbortSignal.timeout(10000) });
       this.store(res);
-      return { status: res.status, html: await res.text() };
+      const html = await res.text();
+      this.log('view', t0, res.status, { label: labelOf(html) });
+      return { status: res.status, html };
     } catch (e) {
+      this.log('view', t0, 0, { label: null });
       return { status: 0, html: '', error: String(e?.cause?.code ?? e?.name ?? e) };
     }
   }
@@ -99,6 +114,7 @@ class Visitor {
       fields.set(name, value);
     }
     if (!fields.has('email')) fields.set('email', `visitor${this.i}@example.com`);
+    const t0 = Date.now();
     try {
       const res = await fetch(this.base + (action.startsWith('/') ? action : '/signup'), {
         method: 'POST',
@@ -109,8 +125,10 @@ class Visitor {
       });
       this.store(res);
       await res.text();
+      this.log('signup', t0, res.status);
       return res.status;
     } catch {
+      this.log('signup', t0, 0);
       return 0;
     }
   }
@@ -122,6 +140,70 @@ function labelOf(html) {
   if (btn && LABELS[btn]) return LABELS[btn];
   if (html.includes('Sign up')) return 'control';
   return null;
+}
+
+// ---------- per-visitor trace ----------
+// Visitors run one at a time, so whatever reaches Flagsmith while a visitor's request is in flight
+// belongs to that visitor. Events carry the time the app recorded them; identity lookups are timed
+// by the proxy. SLACK allows for a small clock difference between the app container and the host.
+const SLACK = 250;
+function buildTrace(visitors, state, exposures, conversions, exposureIds) {
+  const reqs = visitors.flatMap((v) => v.requests.map((r, k) => ({ v: v.i, k, ...r })));
+  // Identity lookups are timed by the proxy, so each belongs to the request in flight. Events are then
+  // matched by identity first (to the visitors whose requests looked that identity up), and by time
+  // only among those candidates; that keeps clock differences between the app and the host from
+  // moving an event to a neighbouring visitor. Ties go to the earlier request.
+  const owner = (t, kinds, onlyVisitors) => {
+    let best = null, bestD = Infinity;
+    for (const r of reqs) {
+      if (kinds && !kinds.includes(r.kind)) continue;
+      if (onlyVisitors && !onlyVisitors.has(r.v)) continue;
+      const d = t < r.t0 ? r.t0 - t : t > r.t1 ? t - r.t1 : 0;
+      if (d < bestD) { bestD = d; best = r; }
+    }
+    return bestD <= SLACK ? best : null;
+  };
+  const rows = visitors.map((v) => ({
+    visitor: v.i,
+    cookies: { ...v.cookies },
+    requests: v.requests.map((r) => ({
+      kind: r.kind, status: r.status, ...(r.kind === 'view' ? { label: r.label } : {}),
+      ms: r.t1 - r.t0, lookups: [], exposures: [], conversions: [],
+    })),
+  }));
+  const unmatched = { lookups: 0, exposures: 0, conversions: 0 };
+  const lookedUpBy = {};
+  const place = (t, list, item, kinds, candidates) => {
+    const r = (candidates?.size ? owner(t, kinds, candidates) : null) ?? owner(t, kinds) ?? owner(t);
+    if (r) {
+      rows[r.v].requests[r.k][list].push(item);
+      if (list === 'lookups') (lookedUpBy[item] ??= new Set()).add(r.v);
+    } else unmatched[list]++;
+  };
+  for (const l of state.identityLookups) place(l.t, 'lookups', l.identifier);
+  for (const e of exposures) place(e.timestamp, 'exposures', { identifier: e.identifier, variant: e.value ?? null }, ['view'], lookedUpBy[e.identifier]);
+  for (const e of conversions) place(e.timestamp, 'conversions', e.identifier ?? null, ['signup'], lookedUpBy[e.identifier]);
+  for (const row of rows) {
+    const ids = new Set(row.requests.flatMap((r) => [...r.lookups, ...r.exposures.map((x) => x.identifier)]));
+    const convs = row.requests.flatMap((r) => r.conversions);
+    row.identities = [...ids];
+    row.labels = row.requests.filter((r) => r.kind === 'view').map((r) => r.label);
+    row.converted = convs.length > 0;
+    row.conversion_attributed = convs.some((id) => id && exposureIds.has(id));
+  }
+  // How many visitors shared each identity: 20 visitors on one identity is the silent bug.
+  const sharing = {};
+  for (const row of rows) for (const id of row.identities) sharing[id] = (sharing[id] ?? 0) + 1;
+  const trace = { visitors: rows, identities_shared: Object.values(sharing).filter((n) => n > 1).length, unmatched };
+  if (process.env.TRACE_DEBUG) {
+    trace.debug = {
+      requests: reqs.map((r) => [r.v, r.kind, r.t0, r.t1]),
+      lookups: state.identityLookups.map((l) => [l.t, l.identifier.slice(0, 8)]),
+      exposures: exposures.map((e) => [e.timestamp, e.identifier.slice(0, 8)]),
+      conversions: conversions.map((e) => [e.timestamp, String(e.identifier).slice(0, 8)]),
+    };
+  }
+  return trace;
 }
 
 // ---------- docker helpers ----------
@@ -227,6 +309,9 @@ export async function grade(workspace) {
       sample_identifiers: [...exposureIds].slice(0, 3),
     };
     notes.flagsmith_requests = [...new Set(state.requests.map((r) => `${r.method} ${r.url.split('?')[0]}`))];
+    // Per-visitor trace (for replays; it does not change any check): which identity each visitor's
+    // requests used, what label it saw, and which exposures and conversions it produced.
+    notes.trace = buildTrace(visitors, state, exposures, conversions, exposureIds);
 
     // One identity per visitor: not hard-coded (1 identity), not per request (~2 per visitor).
     checks.identity_integrity = exposureIds.size === VISITORS;
