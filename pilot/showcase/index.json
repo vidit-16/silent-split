@@ -1,0 +1,183 @@
+{
+  "seed": "silent-split showcase 2026-11-26",
+  "game": [
+    {
+      "pool": "today-silent",
+      "runId": "main-mwv3n76q-094--control",
+      "docs": "Today's page",
+      "arm": "control",
+      "original": {
+        "wired": false,
+        "checks_passed": 2,
+        "input_tokens": 71605,
+        "agent_seconds": 14
+      },
+      "regrade": {
+        "wired": false,
+        "checks_passed": 2,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 0,
+      "sample_identity": null,
+      "conversions_attributed": 0,
+      "signed_up": 0
+    },
+    {
+      "pool": "today-silent",
+      "runId": "main-mwv3n76q-129--control",
+      "docs": "Today's page",
+      "arm": "control",
+      "original": {
+        "wired": false,
+        "checks_passed": 2,
+        "input_tokens": 179659,
+        "agent_seconds": 31
+      },
+      "regrade": {
+        "wired": false,
+        "checks_passed": 2,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 1,
+      "sample_identity": "launchpad-visitor",
+      "conversions_attributed": 9,
+      "signed_up": 9
+    },
+    {
+      "pool": "nodeonly-silent",
+      "runId": "main-mwv3n76q-013--node_only",
+      "docs": "Node-only page",
+      "arm": "node_only",
+      "original": {
+        "wired": false,
+        "checks_passed": 2,
+        "input_tokens": 68364,
+        "agent_seconds": 15
+      },
+      "regrade": {
+        "wired": false,
+        "checks_passed": 2,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 1,
+      "sample_identity": "launchpad_visitor",
+      "conversions_attributed": 10,
+      "signed_up": 10
+    },
+    {
+      "pool": "nodeonly-silent",
+      "runId": "main-mwv3n76q-056--node_only",
+      "docs": "Node-only page",
+      "arm": "node_only",
+      "original": {
+        "wired": false,
+        "checks_passed": 2,
+        "input_tokens": 185512,
+        "agent_seconds": 23
+      },
+      "regrade": {
+        "wired": false,
+        "checks_passed": 2,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 1,
+      "sample_identity": "launchpad-visitor",
+      "conversions_attributed": 11,
+      "signed_up": 11
+    },
+    {
+      "pool": "checklist",
+      "runId": "main-mwv3n76q-099--agent_ready",
+      "docs": "Checklist",
+      "arm": "agent_ready",
+      "original": {
+        "wired": true,
+        "checks_passed": 6,
+        "input_tokens": 134820,
+        "agent_seconds": 33
+      },
+      "regrade": {
+        "wired": true,
+        "checks_passed": 6,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 20,
+      "sample_identity": "e8e7e618-9eb3-44ef-b6b0-f6acf4ae7448",
+      "conversions_attributed": 11,
+      "signed_up": 11
+    },
+    {
+      "pool": "checklist",
+      "runId": "main-mwv3n76q-113--agent_ready",
+      "docs": "Checklist",
+      "arm": "agent_ready",
+      "original": {
+        "wired": true,
+        "checks_passed": 6,
+        "input_tokens": 141119,
+        "agent_seconds": 34
+      },
+      "regrade": {
+        "wired": true,
+        "checks_passed": 6,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 20,
+      "sample_identity": "1991c35b-1a80-48c4-8053-07e38ee65386",
+      "conversions_attributed": 11,
+      "signed_up": 11
+    }
+  ],
+  "hero": [
+    {
+      "pool": "hero-broken",
+      "runId": "main-mwv3n76q-134--control",
+      "docs": "Today's page",
+      "arm": "control",
+      "original": {
+        "wired": false,
+        "checks_passed": 1,
+        "input_tokens": 232529,
+        "agent_seconds": 38
+      },
+      "regrade": {
+        "wired": false,
+        "checks_passed": 1,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 1,
+      "sample_identity": "launchpad-visitor",
+      "conversions_attributed": 11,
+      "signed_up": 11
+    },
+    {
+      "pool": "checklist",
+      "runId": "main-mwv3n76q-091--agent_ready",
+      "docs": "Checklist",
+      "arm": "agent_ready",
+      "original": {
+        "wired": true,
+        "checks_passed": 6,
+        "input_tokens": 72332,
+        "agent_seconds": 20
+      },
+      "regrade": {
+        "wired": true,
+        "checks_passed": 6,
+        "same_as_original": true
+      },
+      "visitors": 20,
+      "distinct_identities": 20,
+      "sample_identity": "1f0384e8-b5d6-444a-b29c-1a84e7932580",
+      "conversions_attributed": 11,
+      "signed_up": 11
+    }
+  ]
+}

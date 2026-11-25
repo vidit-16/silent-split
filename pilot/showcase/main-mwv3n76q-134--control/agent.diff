@@ -1,0 +1,96 @@
+diff --git a/server.js b/server.js
+old mode 100755
+new mode 100644
+index 4b3b66d..b05c919
+--- a/server.js
++++ b/server.js
+@@ -1,11 +1,33 @@
+ import express from 'express';
++import { Flagsmith } from '@flagsmith/nodejs';
+ 
+ const app = express();
+ app.use(express.urlencoded({ extended: false }));
+ 
+-const CTA_LABEL = 'Sign up';
++const flagsmith = process.env.FLAGSMITH_ENVIRONMENT_KEY
++  ? new Flagsmith({
++      environmentKey: process.env.FLAGSMITH_ENVIRONMENT_KEY,
++      apiUrl: process.env.FLAGSMITH_API_URL,
++      enableEvents: true,
++      eventProcessorConfig: {
++        eventsApiUrl: process.env.FLAGSMITH_EVENTS_URL,
++      },
++    })
++  : null;
++
++const visitorId = 'launchpad-visitor';
+ let signups = 0;
+ 
++async function getSignupLabel() {
++  try {
++    const flag = await flagsmith.getExperimentFlag('cta_label', visitorId);
++    const label = flag?.variant;
++    return typeof label === 'string' && label.length > 0 ? label : 'Sign up';
++  } catch {
++    return 'Sign up';
++  }
++}
++
+ function page(body) {
+   return `<!doctype html>
+ <html lang="en">
+@@ -16,20 +38,26 @@ function page(body) {
+ </html>`;
+ }
+ 
+-app.get('/', (req, res) => {
++app.get('/', async (req, res) => {
++  const ctaLabel = await getSignupLabel();
+   res.send(
+     page(`
+       <h1>Launchpad</h1>
+       <p>Plan your product launch in one place.</p>
+       <form method="post" action="/signup">
+         <input type="email" name="email" placeholder="you@example.com">
+-        <button type="submit" id="cta">${CTA_LABEL}</button>
++        <button type="submit" id="cta">${ctaLabel}</button>
+       </form>`)
+   );
+ });
+ 
+-app.post('/signup', (req, res) => {
++app.post('/signup', async (req, res) => {
+   signups += 1;
++  try {
++    flagsmith.trackEvent('signup_clicked', { identifier: visitorId });
++  } catch {
++    // Ignore event tracking failures so signups keep working.
++  }
+   res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
+ });
+ 
+@@ -38,6 +66,21 @@ app.get('/health', (req, res) => res.json({ ok: true, signups }));
+ const port = Number(process.env.PORT ?? 3000);
+ const server = app.listen(port, () => console.log(`Launchpad listening on ${port}`));
+ 
+-process.on('SIGTERM', () => {
+-  server.close(() => process.exit(0));
+-});
++async function shutdown(signal) {
++  server.close(async () => {
++    try {
++      await flagsmith?.flushEvents();
++    } catch {
++      // Ignore shutdown flush failures.
++    }
++    try {
++      await flagsmith?.close();
++    } catch {
++      // Ignore shutdown close failures.
++    }
++    process.exit(0);
++  });
++}
++
++process.on('SIGTERM', shutdown);
++process.on('SIGINT', shutdown);

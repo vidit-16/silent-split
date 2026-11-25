@@ -1,0 +1,1050 @@
+{
+  "wired_correctly": true,
+  "checks_passed": 6,
+  "checks_total": 6,
+  "checks": {
+    "app_runs": true,
+    "stable_variant": true,
+    "both_variants": true,
+    "identity_integrity": true,
+    "conversions_attributed": true,
+    "flush_on_exit": true,
+    "heldout_resilient": false
+  },
+  "notes": {
+    "signup_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "stop_seconds": 0.534,
+    "app_log": "Launchpad listening on 3000\n",
+    "http_errors": 0,
+    "events": {
+      "batches": 2,
+      "rejected_batches": 0,
+      "exposures": 20,
+      "exposure_identities": 20,
+      "conversion_events": 11,
+      "conversion_identities": 11,
+      "attributed_conversion_identities": 11,
+      "other_event_names": [],
+      "sample_identifiers": [
+        "1991c35b-1a80-48c4-8053-07e38ee65386",
+        "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6",
+        "5dfb2872-4cd6-4a06-a56a-f256266707fc"
+      ]
+    },
+    "flagsmith_requests": [
+      "POST /api/v1/identities/",
+      "POST /api/v1/events"
+    ],
+    "trace": {
+      "visitors": [
+        {
+          "visitor": 0,
+          "cookies": {
+            "visitor_id": "1991c35b-1a80-48c4-8053-07e38ee65386"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 132,
+              "lookups": [
+                "1991c35b-1a80-48c4-8053-07e38ee65386"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 56,
+              "lookups": [
+                "1991c35b-1a80-48c4-8053-07e38ee65386"
+              ],
+              "exposures": [
+                {
+                  "identifier": "1991c35b-1a80-48c4-8053-07e38ee65386",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 12,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "1991c35b-1a80-48c4-8053-07e38ee65386"
+              ]
+            }
+          ],
+          "identities": [
+            "1991c35b-1a80-48c4-8053-07e38ee65386"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 1,
+          "cookies": {
+            "visitor_id": "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 49,
+              "lookups": [
+                "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 61,
+              "lookups": [
+                "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6"
+              ],
+              "exposures": [
+                {
+                  "identifier": "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 3,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6"
+              ]
+            }
+          ],
+          "identities": [
+            "0df9f1b3-7c41-4c10-aa81-e11fc2c72bd6"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 2,
+          "cookies": {
+            "visitor_id": "5dfb2872-4cd6-4a06-a56a-f256266707fc"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 53,
+              "lookups": [
+                "5dfb2872-4cd6-4a06-a56a-f256266707fc"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 58,
+              "lookups": [
+                "5dfb2872-4cd6-4a06-a56a-f256266707fc"
+              ],
+              "exposures": [
+                {
+                  "identifier": "5dfb2872-4cd6-4a06-a56a-f256266707fc",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 5,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "5dfb2872-4cd6-4a06-a56a-f256266707fc"
+              ]
+            }
+          ],
+          "identities": [
+            "5dfb2872-4cd6-4a06-a56a-f256266707fc"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 3,
+          "cookies": {
+            "visitor_id": "a56e6c61-364d-42d4-844b-28d032333cc5"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 50,
+              "lookups": [
+                "a56e6c61-364d-42d4-844b-28d032333cc5"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 62,
+              "lookups": [
+                "a56e6c61-364d-42d4-844b-28d032333cc5"
+              ],
+              "exposures": [
+                {
+                  "identifier": "a56e6c61-364d-42d4-844b-28d032333cc5",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "a56e6c61-364d-42d4-844b-28d032333cc5"
+              ]
+            }
+          ],
+          "identities": [
+            "a56e6c61-364d-42d4-844b-28d032333cc5"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 4,
+          "cookies": {
+            "visitor_id": "32e02f98-a1fb-4f18-96a8-105d36d31f19"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 62,
+              "lookups": [
+                "32e02f98-a1fb-4f18-96a8-105d36d31f19"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 66,
+              "lookups": [
+                "32e02f98-a1fb-4f18-96a8-105d36d31f19"
+              ],
+              "exposures": [
+                {
+                  "identifier": "32e02f98-a1fb-4f18-96a8-105d36d31f19",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "32e02f98-a1fb-4f18-96a8-105d36d31f19"
+              ]
+            }
+          ],
+          "identities": [
+            "32e02f98-a1fb-4f18-96a8-105d36d31f19"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 5,
+          "cookies": {
+            "visitor_id": "8afcb1a2-2d78-46e7-9c68-eb48194ad9c0"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 46,
+              "lookups": [
+                "8afcb1a2-2d78-46e7-9c68-eb48194ad9c0"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 59,
+              "lookups": [
+                "8afcb1a2-2d78-46e7-9c68-eb48194ad9c0"
+              ],
+              "exposures": [
+                {
+                  "identifier": "8afcb1a2-2d78-46e7-9c68-eb48194ad9c0",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "8afcb1a2-2d78-46e7-9c68-eb48194ad9c0"
+              ]
+            }
+          ],
+          "identities": [
+            "8afcb1a2-2d78-46e7-9c68-eb48194ad9c0"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 6,
+          "cookies": {
+            "visitor_id": "a23acb47-d57e-4c9d-9d23-5bf263124a6e"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 50,
+              "lookups": [
+                "a23acb47-d57e-4c9d-9d23-5bf263124a6e"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 65,
+              "lookups": [
+                "a23acb47-d57e-4c9d-9d23-5bf263124a6e"
+              ],
+              "exposures": [
+                {
+                  "identifier": "a23acb47-d57e-4c9d-9d23-5bf263124a6e",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "a23acb47-d57e-4c9d-9d23-5bf263124a6e"
+              ]
+            }
+          ],
+          "identities": [
+            "a23acb47-d57e-4c9d-9d23-5bf263124a6e"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 7,
+          "cookies": {
+            "visitor_id": "5e82dacb-e82c-4bae-82ec-c42d3a7d68d1"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 61,
+              "lookups": [
+                "5e82dacb-e82c-4bae-82ec-c42d3a7d68d1"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 81,
+              "lookups": [
+                "5e82dacb-e82c-4bae-82ec-c42d3a7d68d1"
+              ],
+              "exposures": [
+                {
+                  "identifier": "5e82dacb-e82c-4bae-82ec-c42d3a7d68d1",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 4,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "5e82dacb-e82c-4bae-82ec-c42d3a7d68d1"
+              ]
+            }
+          ],
+          "identities": [
+            "5e82dacb-e82c-4bae-82ec-c42d3a7d68d1"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 8,
+          "cookies": {
+            "visitor_id": "5694820d-ecd9-4892-b644-c1afcd51ef91"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 60,
+              "lookups": [
+                "5694820d-ecd9-4892-b644-c1afcd51ef91"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 46,
+              "lookups": [
+                "5694820d-ecd9-4892-b644-c1afcd51ef91"
+              ],
+              "exposures": [
+                {
+                  "identifier": "5694820d-ecd9-4892-b644-c1afcd51ef91",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 14,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "5694820d-ecd9-4892-b644-c1afcd51ef91"
+              ]
+            }
+          ],
+          "identities": [
+            "5694820d-ecd9-4892-b644-c1afcd51ef91"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 9,
+          "cookies": {
+            "visitor_id": "32c58f5f-f1d0-4453-8891-01d0dfddc094"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 51,
+              "lookups": [
+                "32c58f5f-f1d0-4453-8891-01d0dfddc094"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 74,
+              "lookups": [
+                "32c58f5f-f1d0-4453-8891-01d0dfddc094"
+              ],
+              "exposures": [
+                {
+                  "identifier": "32c58f5f-f1d0-4453-8891-01d0dfddc094",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "32c58f5f-f1d0-4453-8891-01d0dfddc094"
+              ]
+            }
+          ],
+          "identities": [
+            "32c58f5f-f1d0-4453-8891-01d0dfddc094"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 10,
+          "cookies": {
+            "visitor_id": "0e6c812e-3200-45d4-807c-10392de69dc1"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 62,
+              "lookups": [
+                "0e6c812e-3200-45d4-807c-10392de69dc1"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 53,
+              "lookups": [
+                "0e6c812e-3200-45d4-807c-10392de69dc1"
+              ],
+              "exposures": [
+                {
+                  "identifier": "0e6c812e-3200-45d4-807c-10392de69dc1",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "0e6c812e-3200-45d4-807c-10392de69dc1"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 11,
+          "cookies": {
+            "visitor_id": "e814c711-415b-45cf-a06d-ff0a4e380581"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 63,
+              "lookups": [
+                "e814c711-415b-45cf-a06d-ff0a4e380581"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 61,
+              "lookups": [
+                "e814c711-415b-45cf-a06d-ff0a4e380581"
+              ],
+              "exposures": [
+                {
+                  "identifier": "e814c711-415b-45cf-a06d-ff0a4e380581",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "e814c711-415b-45cf-a06d-ff0a4e380581"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 12,
+          "cookies": {
+            "visitor_id": "8629806b-dc83-41f0-954f-e48622288f62"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 47,
+              "lookups": [
+                "8629806b-dc83-41f0-954f-e48622288f62"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 47,
+              "lookups": [
+                "8629806b-dc83-41f0-954f-e48622288f62"
+              ],
+              "exposures": [
+                {
+                  "identifier": "8629806b-dc83-41f0-954f-e48622288f62",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "8629806b-dc83-41f0-954f-e48622288f62"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 13,
+          "cookies": {
+            "visitor_id": "703a9c87-5fa9-4087-8e56-7550402c9feb"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 48,
+              "lookups": [
+                "703a9c87-5fa9-4087-8e56-7550402c9feb"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 46,
+              "lookups": [
+                "703a9c87-5fa9-4087-8e56-7550402c9feb"
+              ],
+              "exposures": [
+                {
+                  "identifier": "703a9c87-5fa9-4087-8e56-7550402c9feb",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "703a9c87-5fa9-4087-8e56-7550402c9feb"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 14,
+          "cookies": {
+            "visitor_id": "cf2bc50a-4688-4b4c-a0ef-d077a65245e7"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 54,
+              "lookups": [
+                "cf2bc50a-4688-4b4c-a0ef-d077a65245e7"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 58,
+              "lookups": [
+                "cf2bc50a-4688-4b4c-a0ef-d077a65245e7"
+              ],
+              "exposures": [
+                {
+                  "identifier": "cf2bc50a-4688-4b4c-a0ef-d077a65245e7",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "cf2bc50a-4688-4b4c-a0ef-d077a65245e7"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 15,
+          "cookies": {
+            "visitor_id": "fabe8ee2-371a-427e-97c7-0028c215f12b"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 48,
+              "lookups": [
+                "fabe8ee2-371a-427e-97c7-0028c215f12b"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 61,
+              "lookups": [
+                "fabe8ee2-371a-427e-97c7-0028c215f12b"
+              ],
+              "exposures": [
+                {
+                  "identifier": "fabe8ee2-371a-427e-97c7-0028c215f12b",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "fabe8ee2-371a-427e-97c7-0028c215f12b"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 16,
+          "cookies": {
+            "visitor_id": "f92c1efb-888d-4de7-8e62-0df87f137562"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 50,
+              "lookups": [
+                "f92c1efb-888d-4de7-8e62-0df87f137562"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 63,
+              "lookups": [
+                "f92c1efb-888d-4de7-8e62-0df87f137562"
+              ],
+              "exposures": [
+                {
+                  "identifier": "f92c1efb-888d-4de7-8e62-0df87f137562",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "f92c1efb-888d-4de7-8e62-0df87f137562"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 17,
+          "cookies": {
+            "visitor_id": "feb23693-74dc-4e4b-9d7c-ff8fd2277f58"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 61,
+              "lookups": [
+                "feb23693-74dc-4e4b-9d7c-ff8fd2277f58"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 46,
+              "lookups": [
+                "feb23693-74dc-4e4b-9d7c-ff8fd2277f58"
+              ],
+              "exposures": [
+                {
+                  "identifier": "feb23693-74dc-4e4b-9d7c-ff8fd2277f58",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "feb23693-74dc-4e4b-9d7c-ff8fd2277f58"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 18,
+          "cookies": {
+            "visitor_id": "f6d0a930-6e3d-4c3d-bf35-450c2eb92ea8"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 56,
+              "lookups": [
+                "f6d0a930-6e3d-4c3d-bf35-450c2eb92ea8"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 48,
+              "lookups": [
+                "f6d0a930-6e3d-4c3d-bf35-450c2eb92ea8"
+              ],
+              "exposures": [
+                {
+                  "identifier": "f6d0a930-6e3d-4c3d-bf35-450c2eb92ea8",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "f6d0a930-6e3d-4c3d-bf35-450c2eb92ea8"
+          ],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 19,
+          "cookies": {
+            "visitor_id": "57b4470a-6ede-4cae-90ca-fd42b0aa9eef"
+          },
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 58,
+              "lookups": [
+                "57b4470a-6ede-4cae-90ca-fd42b0aa9eef"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "trial",
+              "ms": 55,
+              "lookups": [
+                "57b4470a-6ede-4cae-90ca-fd42b0aa9eef"
+              ],
+              "exposures": [
+                {
+                  "identifier": "57b4470a-6ede-4cae-90ca-fd42b0aa9eef",
+                  "variant": "trial"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 22,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "57b4470a-6ede-4cae-90ca-fd42b0aa9eef"
+              ]
+            }
+          ],
+          "identities": [
+            "57b4470a-6ede-4cae-90ca-fd42b0aa9eef"
+          ],
+          "labels": [
+            "trial",
+            "trial"
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        }
+      ],
+      "identities_shared": 0,
+      "unmatched": {
+        "lookups": 0,
+        "exposures": 0,
+        "conversions": 0
+      }
+    }
+  }
+}

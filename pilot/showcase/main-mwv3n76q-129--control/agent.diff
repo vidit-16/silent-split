@@ -1,0 +1,109 @@
+diff --git a/server.js b/server.js
+index 4b3b66d..40b97cc 100755
+--- a/server.js
++++ b/server.js
+@@ -1,11 +1,47 @@
+ import express from 'express';
++import { Flagsmith } from '@flagsmith/nodejs';
+ 
+ const app = express();
+ app.use(express.urlencoded({ extended: false }));
+ 
+-const CTA_LABEL = 'Sign up';
++let flagsmith;
++
++function getFlagsmith() {
++  if (!flagsmith) {
++    const environmentKey = process.env.FLAGSMITH_ENVIRONMENT_KEY;
++
++    if (!environmentKey) {
++      return null;
++    }
++
++    flagsmith = new Flagsmith({
++      environmentKey,
++      enableEvents: true,
++      apiUrl: process.env.FLAGSMITH_API_URL,
++      eventProcessorConfig: {
++        eventsApiUrl: process.env.FLAGSMITH_EVENTS_URL,
++      },
++    });
++  }
++
++  return flagsmith;
++}
++
+ let signups = 0;
+ 
++async function getCtaLabel() {
++  const client = getFlagsmith();
++
++  if (!client) {
++    return 'Sign up';
++  }
++
++  const flag = await client.getExperimentFlag('cta_label', 'launchpad-visitor');
++  const value = flag?.value;
++
++  return typeof value === 'string' && value.trim() ? value : 'Sign up';
++}
++
+ function page(body) {
+   return `<!doctype html>
+ <html lang="en">
+@@ -16,21 +52,37 @@ function page(body) {
+ </html>`;
+ }
+ 
+-app.get('/', (req, res) => {
+-  res.send(
+-    page(`
++app.get('/', async (req, res, next) => {
++  try {
++    const ctaLabel = await getCtaLabel();
++    res.send(
++      page(`
+       <h1>Launchpad</h1>
+       <p>Plan your product launch in one place.</p>
+       <form method="post" action="/signup">
+         <input type="email" name="email" placeholder="you@example.com">
+-        <button type="submit" id="cta">${CTA_LABEL}</button>
++        <button type="submit" id="cta">${ctaLabel}</button>
+       </form>`)
+-  );
++    );
++  } catch (error) {
++    next(error);
++  }
+ });
+ 
+-app.post('/signup', (req, res) => {
++app.post('/signup', async (req, res, next) => {
+   signups += 1;
+-  res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
++  try {
++    const client = getFlagsmith();
++
++    if (client) {
++      await client.trackEvent('signup_clicked', {
++        identifier: 'launchpad-visitor',
++      });
++    }
++    res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
++  } catch (error) {
++    next(error);
++  }
+ });
+ 
+ app.get('/health', (req, res) => res.json({ ok: true, signups }));
+@@ -39,5 +91,9 @@ const port = Number(process.env.PORT ?? 3000);
+ const server = app.listen(port, () => console.log(`Launchpad listening on ${port}`));
+ 
+ process.on('SIGTERM', () => {
+-  server.close(() => process.exit(0));
++  getFlagsmith()?.close().finally(() => server.close(() => process.exit(0)));
++});
++
++process.on('SIGINT', () => {
++  getFlagsmith()?.close().finally(() => server.close(() => process.exit(0)));
+ });

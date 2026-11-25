@@ -1,0 +1,761 @@
+{
+  "wired_correctly": false,
+  "checks_passed": 2,
+  "checks_total": 6,
+  "checks": {
+    "app_runs": true,
+    "stable_variant": true,
+    "both_variants": false,
+    "identity_integrity": false,
+    "conversions_attributed": false,
+    "flush_on_exit": false,
+    "heldout_resilient": true
+  },
+  "notes": {
+    "signup_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "stop_seconds": 0.497,
+    "app_log": "Launchpad listening on 3000\n",
+    "http_errors": 0,
+    "events": {
+      "batches": 0,
+      "rejected_batches": 0,
+      "exposures": 0,
+      "exposure_identities": 0,
+      "conversion_events": 0,
+      "conversion_identities": 0,
+      "attributed_conversion_identities": 0,
+      "other_event_names": [],
+      "sample_identifiers": []
+    },
+    "flagsmith_requests": [],
+    "trace": {
+      "visitors": [
+        {
+          "visitor": 0,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 6,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 14,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 27,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 1,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 18,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 2,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 3,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 4,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 13,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 4,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 18,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 5,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 18,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 9,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 8,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 6,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 7,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 15,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 8,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 7,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 7,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 8,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 21,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 9,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 18,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 7,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 12,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 10,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 11,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 15,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 11,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 15,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 5,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 12,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 5,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 5,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 13,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 6,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 14,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 11,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 15,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 7,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 16,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 8,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 7,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 17,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 9,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 14,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 18,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 6,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 9,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 19,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 16,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": "control",
+              "ms": 4,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 20,
+              "lookups": [],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [],
+          "labels": [
+            "control",
+            "control"
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        }
+      ],
+      "identities_shared": 0,
+      "unmatched": {
+        "lookups": 0,
+        "exposures": 0,
+        "conversions": 0
+      }
+    }
+  }
+}

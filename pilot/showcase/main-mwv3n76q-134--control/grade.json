@@ -1,0 +1,922 @@
+{
+  "wired_correctly": false,
+  "checks_passed": 1,
+  "checks_total": 6,
+  "checks": {
+    "app_runs": true,
+    "stable_variant": false,
+    "both_variants": false,
+    "identity_integrity": false,
+    "conversions_attributed": false,
+    "flush_on_exit": false,
+    "heldout_resilient": true
+  },
+  "notes": {
+    "signup_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "stop_seconds": 3.422,
+    "app_log": "Launchpad listening on 3000\n",
+    "http_errors": 0,
+    "events": {
+      "batches": 4,
+      "rejected_batches": 0,
+      "exposures": 3,
+      "exposure_identities": 1,
+      "conversion_events": 11,
+      "conversion_identities": 1,
+      "attributed_conversion_identities": 1,
+      "other_event_names": [],
+      "sample_identifiers": [
+        "launchpad-visitor"
+      ]
+    },
+    "flagsmith_requests": [
+      "POST /api/v1/identities/",
+      "POST /api/v1/events"
+    ],
+    "trace": {
+      "visitors": [
+        {
+          "visitor": 0,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 7686,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [
+                {
+                  "identifier": "launchpad-visitor",
+                  "variant": "control"
+                },
+                {
+                  "identifier": "launchpad-visitor",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 165,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 32,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 1,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 98,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 85,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 18,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 2,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 95,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 85,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 19,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 3,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 69,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 90,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 17,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 4,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 123,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 58,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 13,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 5,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 69,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 61,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 4,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 6,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 48,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 60,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 13,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 7,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 73,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 66,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 6,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 8,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 44,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 56,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 9,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 9,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 67,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 55,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 8,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        },
+        {
+          "visitor": 10,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 47,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 67,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 11,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 54,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 62,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 12,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 49,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 66,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [
+                {
+                  "identifier": "launchpad-visitor",
+                  "variant": "control"
+                }
+              ],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 13,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 80,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 79,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 14,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 59,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 76,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 15,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 73,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 69,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 16,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 63,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 66,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 17,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 73,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 63,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 18,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 68,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 89,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": false,
+          "conversion_attributed": false
+        },
+        {
+          "visitor": 19,
+          "cookies": {},
+          "requests": [
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 67,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "view",
+              "status": 200,
+              "label": null,
+              "ms": 61,
+              "lookups": [
+                "launchpad-visitor"
+              ],
+              "exposures": [],
+              "conversions": []
+            },
+            {
+              "kind": "signup",
+              "status": 200,
+              "ms": 47,
+              "lookups": [],
+              "exposures": [],
+              "conversions": [
+                "launchpad-visitor"
+              ]
+            }
+          ],
+          "identities": [
+            "launchpad-visitor"
+          ],
+          "labels": [
+            null,
+            null
+          ],
+          "converted": true,
+          "conversion_attributed": true
+        }
+      ],
+      "identities_shared": 1,
+      "unmatched": {
+        "lookups": 0,
+        "exposures": 0,
+        "conversions": 0
+      }
+    }
+  }
+}

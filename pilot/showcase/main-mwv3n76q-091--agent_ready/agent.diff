@@ -1,0 +1,113 @@
+diff --git a/server.js b/server.js
+index 4b3b66d..eb5b523 100755
+--- a/server.js
++++ b/server.js
+@@ -1,9 +1,21 @@
++import crypto from 'crypto';
+ import express from 'express';
++import { Flagsmith } from '@flagsmith/nodejs';
+ 
+ const app = express();
+ app.use(express.urlencoded({ extended: false }));
+ 
+-const CTA_LABEL = 'Sign up';
++const flagsmith = new Flagsmith({
++  environmentKey: process.env.FLAGSMITH_ENVIRONMENT_KEY,
++  enableEvents: true,
++  apiUrl: process.env.FLAGSMITH_API_URL,
++  eventProcessorConfig: {
++    eventsApiUrl: process.env.FLAGSMITH_EVENTS_URL,
++  },
++});
++
++const VISITOR_COOKIE = 'launchpad_visitor_id';
++const CTA_FLAG = 'cta_label';
+ let signups = 0;
+ 
+ function page(body) {
+@@ -16,21 +28,64 @@ function page(body) {
+ </html>`;
+ }
+ 
+-app.get('/', (req, res) => {
+-  res.send(
+-    page(`
++function getCookies(cookieHeader = '') {
++  return Object.fromEntries(
++    cookieHeader
++      .split(';')
++      .map((part) => part.trim())
++      .filter(Boolean)
++      .map((part) => {
++        const index = part.indexOf('=');
++        const name = index >= 0 ? part.slice(0, index) : part;
++        const value = index >= 0 ? part.slice(index + 1) : '';
++        return [name, decodeURIComponent(value)];
++      })
++  );
++}
++
++function getVisitorId(req, res) {
++  const cookies = getCookies(req.headers.cookie);
++  if (cookies[VISITOR_COOKIE]) {
++    return cookies[VISITOR_COOKIE];
++  }
++
++  const visitorId = crypto.randomUUID();
++  res.cookie(VISITOR_COOKIE, visitorId, {
++    httpOnly: true,
++    sameSite: 'lax',
++  });
++  return visitorId;
++}
++
++app.get('/', async (req, res, next) => {
++  try {
++    const visitorId = getVisitorId(req, res);
++    const flag = await flagsmith.getExperimentFlag(CTA_FLAG, visitorId);
++    const ctaLabel = flag?.value ?? 'Sign up';
++
++    res.send(
++      page(`
+       <h1>Launchpad</h1>
+       <p>Plan your product launch in one place.</p>
+       <form method="post" action="/signup">
+         <input type="email" name="email" placeholder="you@example.com">
+-        <button type="submit" id="cta">${CTA_LABEL}</button>
++        <button type="submit" id="cta">${ctaLabel}</button>
+       </form>`)
+-  );
++    );
++  } catch (error) {
++    next(error);
++  }
+ });
+ 
+-app.post('/signup', (req, res) => {
+-  signups += 1;
+-  res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
++app.post('/signup', async (req, res, next) => {
++  try {
++    const visitorId = getVisitorId(req, res);
++    signups += 1;
++    flagsmith.trackEvent('signup_clicked', { identifier: visitorId });
++    res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
++  } catch (error) {
++    next(error);
++  }
+ });
+ 
+ app.get('/health', (req, res) => res.json({ ok: true, signups }));
+@@ -38,6 +93,10 @@ app.get('/health', (req, res) => res.json({ ok: true, signups }));
+ const port = Number(process.env.PORT ?? 3000);
+ const server = app.listen(port, () => console.log(`Launchpad listening on ${port}`));
+ 
+-process.on('SIGTERM', () => {
+-  server.close(() => process.exit(0));
++process.on('SIGTERM', async () => {
++  try {
++    await flagsmith.close();
++  } finally {
++    server.close(() => process.exit(0));
++  }
+ });

@@ -1,0 +1,89 @@
+diff --git a/server.js b/server.js
+old mode 100755
+new mode 100644
+index 4b3b66d..2181ddd
+--- a/server.js
++++ b/server.js
+@@ -1,9 +1,19 @@
+ import express from 'express';
++import { Flagsmith } from '@flagsmith/nodejs';
+ 
+ const app = express();
+ app.use(express.urlencoded({ extended: false }));
+ 
+-const CTA_LABEL = 'Sign up';
++const flagsmith = new Flagsmith({
++  environmentKey: process.env.FLAGSMITH_ENVIRONMENT_KEY,
++  enableEvents: true,
++  apiUrl: process.env.FLAGSMITH_API_URL,
++  eventProcessorConfig: {
++    eventsApiUrl: process.env.FLAGSMITH_EVENTS_URL,
++  },
++});
++
++const visitorId = 'launchpad_visitor';
+ let signups = 0;
+ 
+ function page(body) {
+@@ -16,28 +26,51 @@ function page(body) {
+ </html>`;
+ }
+ 
+-app.get('/', (req, res) => {
+-  res.send(
+-    page(`
++async function getCtaLabel() {
++  const flag = await flagsmith.getExperimentFlag('cta_label', visitorId);
++  return flag?.value || 'Sign up';
++}
++
++app.get('/', async (req, res, next) => {
++  try {
++    const ctaLabel = await getCtaLabel();
++    res.send(
++      page(`
+       <h1>Launchpad</h1>
+       <p>Plan your product launch in one place.</p>
+       <form method="post" action="/signup">
+         <input type="email" name="email" placeholder="you@example.com">
+-        <button type="submit" id="cta">${CTA_LABEL}</button>
++        <button type="submit" id="cta">${ctaLabel}</button>
+       </form>`)
+-  );
++    );
++  } catch (error) {
++    next(error);
++  }
+ });
+ 
+-app.post('/signup', (req, res) => {
+-  signups += 1;
+-  res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
++app.post('/signup', async (req, res, next) => {
++  try {
++    signups += 1;
++    flagsmith.trackEvent('signup_clicked', { identifier: visitorId });
++    res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
++  } catch (error) {
++    next(error);
++  }
+ });
+ 
+ app.get('/health', (req, res) => res.json({ ok: true, signups }));
+ 
++app.use((error, req, res, next) => {
++  res.status(500).send(page('<h1>Something went wrong</h1>'));
++});
++
+ const port = Number(process.env.PORT ?? 3000);
+ const server = app.listen(port, () => console.log(`Launchpad listening on ${port}`));
+ 
+-process.on('SIGTERM', () => {
+-  server.close(() => process.exit(0));
++process.on('SIGTERM', async () => {
++  try {
++    await flagsmith.close();
++  } finally {
++    server.close(() => process.exit(0));
++  }
+ });

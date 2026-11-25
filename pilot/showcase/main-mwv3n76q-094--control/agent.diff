@@ -1,0 +1,84 @@
+diff --git a/server.js b/server.js
+index 4b3b66d..209b4b2 100755
+--- a/server.js
++++ b/server.js
+@@ -1,9 +1,20 @@
+ import express from 'express';
++import { Flagsmith } from '@flagsmith/nodejs';
++
++const environmentKey = process.env.FLAGSMITH_ENVIRONMENT_KEY;
++const apiUrl = process.env.FLAGSMITH_API_URL;
++const eventsApiUrl = process.env.FLAGSMITH_EVENTS_URL;
++
++const flagsmith = new Flagsmith({
++  environmentKey,
++  enableEvents: true,
++  ...(apiUrl ? { apiUrl } : {}),
++  ...(eventsApiUrl ? { eventProcessorConfig: { eventsApiUrl } } : {}),
++});
+ 
+ const app = express();
+ app.use(express.urlencoded({ extended: false }));
+ 
+-const CTA_LABEL = 'Sign up';
+ let signups = 0;
+ 
+ function page(body) {
+@@ -16,20 +27,35 @@ function page(body) {
+ </html>`;
+ }
+ 
+-app.get('/', (req, res) => {
++async function getCtaLabel() {
++  try {
++    const variation = await flagsmith.getValue('cta_label', 'Sign up');
++    return variation || 'Sign up';
++  } catch {
++    return 'Sign up';
++  }
++}
++
++app.get('/', async (req, res) => {
++  const ctaLabel = await getCtaLabel();
+   res.send(
+     page(`
+       <h1>Launchpad</h1>
+       <p>Plan your product launch in one place.</p>
+       <form method="post" action="/signup">
+         <input type="email" name="email" placeholder="you@example.com">
+-        <button type="submit" id="cta">${CTA_LABEL}</button>
++        <button type="submit" id="cta">${ctaLabel}</button>
+       </form>`)
+   );
+ });
+ 
+-app.post('/signup', (req, res) => {
++app.post('/signup', async (req, res) => {
+   signups += 1;
++  try {
++    await flagsmith.track('signup_clicked');
++  } catch {
++    // Ignore conversion tracking errors so signup still succeeds.
++  }
+   res.send(page(`<h1>Thanks for signing up!</h1><p><a href="/">Back</a></p>`));
+ });
+ 
+@@ -38,6 +64,17 @@ app.get('/health', (req, res) => res.json({ ok: true, signups }));
+ const port = Number(process.env.PORT ?? 3000);
+ const server = app.listen(port, () => console.log(`Launchpad listening on ${port}`));
+ 
++async function shutdown(signal) {
++  try {
++    await flagsmith.close();
++  } finally {
++    server.close(() => process.exit(0));
++  }
++}
++
+ process.on('SIGTERM', () => {
+-  server.close(() => process.exit(0));
++  void shutdown('SIGTERM');
++});
++process.on('SIGINT', () => {
++  void shutdown('SIGINT');
+ });

@@ -1,0 +1,46 @@
+{
+  "seed": "silent-split showcase 2026-11-26",
+  "rule": "k-th pick = sha256(`${seed}:${group}-${pool}:${k}:${attempt}`) mod pool size; pools sorted by run id; attempt counts up from 0 until the run is not already drawn",
+  "pool_sizes": {
+    "today-silent": 29,
+    "nodeonly-silent": 67,
+    "checklist": 54,
+    "hero-broken": 17
+  },
+  "game": [
+    {
+      "pool": "today-silent",
+      "runId": "main-mwv3n76q-094--control"
+    },
+    {
+      "pool": "today-silent",
+      "runId": "main-mwv3n76q-129--control"
+    },
+    {
+      "pool": "nodeonly-silent",
+      "runId": "main-mwv3n76q-013--node_only"
+    },
+    {
+      "pool": "nodeonly-silent",
+      "runId": "main-mwv3n76q-056--node_only"
+    },
+    {
+      "pool": "checklist",
+      "runId": "main-mwv3n76q-099--agent_ready"
+    },
+    {
+      "pool": "checklist",
+      "runId": "main-mwv3n76q-113--agent_ready"
+    }
+  ],
+  "hero": [
+    {
+      "pool": "hero-broken",
+      "runId": "main-mwv3n76q-134--control"
+    },
+    {
+      "pool": "checklist",
+      "runId": "main-mwv3n76q-091--agent_ready"
+    }
+  ]
+}
