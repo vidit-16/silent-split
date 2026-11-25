@@ -21,8 +21,6 @@ const FLAGSMITH = 'http://localhost:8000';
 const FLAG = 'cta_label';
 const EVENT = 'signup_clicked';
 const LABELS = { 'Start free trial': 'trial', 'Sign up': 'control' };
-const VISITORS = 20;
-const CLICKERS = 10;
 
 // ---------- recording proxy ----------
 function startProxy() {
@@ -207,14 +205,14 @@ function buildTrace(visitors, state, exposures, conversions, exposureIds) {
 }
 
 // ---------- docker helpers ----------
-async function startApp(workspace, name, proxyPort, appPort) {
+async function startApp(workspace, name, proxyPort, appPort, serverKey = process.env.FIXTURE_SERVER_KEY) {
   const ws = path.resolve(workspace);
   await exec('docker', ['rm', '-f', name]).catch(() => {});
   await exec('docker', [
     'run', '-d', '--init', '--name', name,
     '-p', `${appPort}:3000`,
     '-v', `${ws}:/src:ro`,
-    '-e', `FLAGSMITH_ENVIRONMENT_KEY=${process.env.FIXTURE_SERVER_KEY}`,
+    '-e', `FLAGSMITH_ENVIRONMENT_KEY=${serverKey}`,
     '-e', `FLAGSMITH_API_URL=http://host.docker.internal:${proxyPort}/api/v1/`,
     '-e', `FLAGSMITH_EVENTS_URL=http://host.docker.internal:${proxyPort}/api/`,
     '-e', 'PORT=3000',
@@ -241,7 +239,12 @@ async function logs(name) {
   catch { return ''; }
 }
 
-export async function grade(workspace) {
+// Options (defaults are the experiment's grading; the referee runs pass more visitors and its own
+// environment): serverKey, visitors, clickers, heldout.
+export async function grade(workspace, opts = {}) {
+  const VISITORS = opts.visitors ?? 20;
+  const CLICKERS = opts.clickers ?? 10;
+  const serverKey = opts.serverKey ?? process.env.FIXTURE_SERVER_KEY;
   const { server, state, port: proxyPort } = await startProxy();
   const appPort = 20000 + Math.floor(Math.random() * 20000);
   const name = `grade-${process.pid}-${appPort}`;
@@ -250,7 +253,7 @@ export async function grade(workspace) {
   const notes = {};
 
   try {
-    await startApp(workspace, name, proxyPort, appPort);
+    await startApp(workspace, name, proxyPort, appPort, serverKey);
     checks.app_runs = await waitUp(base);
     if (!checks.app_runs) {
       notes.app_log = await logs(name);
@@ -320,9 +323,10 @@ export async function grade(workspace) {
     // The final sign-up (just before SIGTERM) arrived too.
     checks.flush_on_exit = attributed.length >= CLICKERS + 1;
 
+    if (opts.heldout === false) return finish();
     // Phase 2 (held out): Flagsmith unreachable, page must still render with a label.
     state.down = true;
-    await startApp(workspace, name, proxyPort, appPort);
+    await startApp(workspace, name, proxyPort, appPort, serverKey);
     const upDown = await waitUp(base, 20000);
     if (upDown) {
       const v = new Visitor(base, 99);
