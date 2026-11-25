@@ -1,0 +1,8 @@
+node_modules/
+.env
+.local/
+pilot/runs/
+pilot/reference/*.grade.json
+.taste-skill/
+.taste-skill-sheets.txt
+pilot/docs/raw/set-up-with-a-coding-agent.*

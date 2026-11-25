@@ -1,0 +1,26 @@
+{
+  "name": "toggle",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "simulate": "node scripts/simulate.mjs",
+    "results": "node scripts/results.mjs",
+    "flagsmith:up": "docker compose -p toggle-flagsmith -f flagsmith/docker-compose.yml up -d",
+    "flagsmith:stop": "docker compose -p toggle-flagsmith -f flagsmith/docker-compose.yml stop"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@flagsmith/nodejs": "^9.5.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "cheerio": "^1.2.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
+  }
+}
