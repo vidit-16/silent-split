@@ -1,0 +1,5 @@
+# Same fixture, task and grading setup as the Codex image, with Gemini CLI as the agent instead.
+FROM toggle-agent
+RUN npm install -g @google/gemini-cli@0.71.1
+COPY agent-entry-gemini.sh /usr/local/bin/agent-entry-gemini
+RUN sed -i 's/\r$//' /usr/local/bin/agent-entry-gemini && chmod +x /usr/local/bin/agent-entry-gemini
