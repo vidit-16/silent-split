@@ -1,0 +1,12 @@
+{
+  "broken": {
+    "name": "Referee: broken app",
+    "experiment": 8,
+    "status": "running"
+  },
+  "fixed": {
+    "name": "Referee: fixed app",
+    "experiment": 9,
+    "status": "running"
+  }
+}

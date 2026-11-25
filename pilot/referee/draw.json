@@ -1,0 +1,16 @@
+{
+  "seed": "silent-split referee 2026-11-26",
+  "rule": "sha256(`${seed}:${pool}`) mod pool size, pools sorted by run id",
+  "picks": {
+    "broken": {
+      "pool_size": 29,
+      "index": 20,
+      "runId": "main-mwv3n76q-123--control"
+    },
+    "fixed": {
+      "pool_size": 54,
+      "index": 24,
+      "runId": "main-mwv3n76q-074--agent_ready"
+    }
+  }
+}

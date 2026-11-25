@@ -1,0 +1,64 @@
+{
+  "experiment": 9,
+  "status": "running",
+  "results": {
+    "results": {
+      "as_of": "2026-11-25T19:19:52.992254Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-25T19:19:52.902790Z",
+      "payload": {
+        "metrics": [
+          {
+            "variants": {
+              "trial": {
+                "n": 92,
+                "sum": 43,
+                "sum_squares": 43
+              },
+              "control": {
+                "n": 108,
+                "sum": 58,
+                "sum_squares": 58
+              }
+            },
+            "inference": {
+              "trial": {
+                "lift": -0.12968515742128942,
+                "ci_low": -0.3743871275405315,
+                "ci_high": 0.11501681269795264,
+                "chance_to_win": 0.14946615051630924
+              }
+            },
+            "metric_id": 9,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-25T19:00:00+00:00",
+                  "converted_identities": {
+                    "trial": 43,
+                    "control": 58
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          }
+        ],
+        "srm_p_value": null,
+        "exposures_timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-25T19:00:00+00:00",
+              "new_identities": {
+                "trial": 92,
+                "control": 108
+              }
+            }
+          ],
+          "granularity": "hour"
+        }
+      },
+      "is_final": false
+    }
+  }
+}
