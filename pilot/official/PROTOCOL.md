@@ -69,6 +69,16 @@ not as an arm of this experiment.
 - Both wire poorly: the checklist needs the Node-only page to work, which the upstream change cannot do.
 - Any guardrail breached by `official_live_checklist`: not recommended upstream as-is.
 
+## Amendment 1 (26 Nov 2026, before any counted run): docs delivered by the docs server
+
+Each run's docs are fetched from the docs server (`docs-server/server.mjs` with
+`docs-server/experiments/prompt.json`) instead of being mounted by the runner. The server asks Flagsmith
+for the run's identity and serves the file mapped to the flag value, so the flag decides the version at
+the moment of delivery, as on a real docs site. The page the agent receives is byte-for-byte the same
+file as before; the served copy is saved with each run as `served-docs.md`. Exposures are still
+recorded by the runner only after a valid run, never by the server (`RECORD_EXPOSURE` off). A run whose
+docs were served without a Flagsmith assignment (Flagsmith unreachable) is not run and not counted.
+
 ## Not counted
 
 Smoke runs (tags `officialsmoke*`) check the plumbing on a different model and are never sent to
