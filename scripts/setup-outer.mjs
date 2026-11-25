@@ -2,7 +2,7 @@
 // agent run is an identity and Flagsmith decides which docs version that run receives.
 //   - flag `docs_variant`:    control | node_only | agent_ready      (main experiment)
 //   - flag `docs_variant_aa`: agent_ready | agent_ready_b (identical) (A/A noise check)
-// Usage: node scripts/setup-outer.mjs [--start aa|main]
+// Usage: node scripts/setup-outer.mjs [--start aa|main|v2|v3|prompt]
 import 'dotenv/config';
 
 const API = process.env.FLAGSMITH_API_URL.replace(/\/$/, '');
@@ -118,8 +118,25 @@ const xV3 = await experiment(
   ]
 );
 
+// Flagsmith's own coding-agent prompt, which the hackathon page tells participants to use. Both arms get
+// that prompt; they differ only in the page it points to: today's page, or today's page with the shipped
+// checklist inserted and every SDK tab kept. Protocol: pilot/official/PROTOCOL.md.
+const prompt = await feature('docs_variant_prompt', 'official_control', ['official_live_checklist'], "Flagsmith's agent prompt with today's page vs with the checklist added");
+const xPrompt = await experiment(
+  "Flagsmith's agent prompt: today's page vs the page with the checklist",
+  "With Flagsmith's own coding-agent prompt, adding the wiring checklist to the Run an Experiment page (all SDK tabs kept) makes small-model agents wire the experiment correctly more often, without lowering resilience or raising tokens.",
+  prompt, 'official_control', [50],
+  [
+    { metric: m.wired.id, expected_direction: 'increase' },
+    { metric: m.checks.id, expected_direction: 'increase' },
+    { metric: m.resilient.id, expected_direction: 'not_decrease' },
+    { metric: m.tokens.id, expected_direction: 'not_increase' },
+    { metric: m.broken.id, expected_direction: 'not_increase' },
+  ]
+);
+
 let started = null;
-const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3 }[startWhich] ?? null;
+const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt }[startWhich] ?? null;
 if (target && target.status !== 'running') started = await api(`/environments/${ENV}/experiments/${target.id}/start/`, 'POST');
 
 console.log(JSON.stringify({
@@ -128,4 +145,5 @@ console.log(JSON.stringify({
   main: { id: xMain.id, status: started?.id === xMain.id ? started.status : xMain.status },
   v2: { id: xV2.id, status: started?.id === xV2.id ? started.status : xV2.status },
   v3: { id: xV3.id, status: started?.id === xV3.id ? started.status : xV3.status },
+  prompt: { id: xPrompt.id, status: started?.id === xPrompt.id ? started.status : xPrompt.status },
 }, null, 2));
