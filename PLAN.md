@@ -33,8 +33,10 @@ iteration. Everything else supports it.
 4. [ ] Upstream PR to Flagsmith's docs with the tested checklist (Thursday evening).
 5. [x] Grader per-visitor trace (validated on all five reference apps and three saved agent apps,
    same verdicts as before). [ ] Re-grade the showcase runs once they are drawn by the published rule.
-6. [ ] Flagsmith as referee: a randomly drawn broken app and fixed app, each on its own fresh
-   experiment, about 200 scripted visitors each; screenshots of Flagsmith's own results.
+6. [x] Flagsmith as referee: drawn by the committed rule, experiments 8 and 9, 200 visitors each.
+   Broken: 400 identities, 0 conversions, no inference. Fixed: 200 identities, 101 conversions,
+   inconclusive (correct: visitors have no preference). See `pilot/referee/README.md`.
+   [ ] Dashboard screenshots of experiments 8 and 9 (needs the owner signed in to the dashboard).
 7. [ ] Loop command: drafts the next docs edit from failed runs with evidence, waits for a human to
    approve, sets up the next Flagsmith experiment. Cut to "shown from history" if it threatens 2–6.
 8. [ ] Copy deck (every word of the site; doubles as the voiceover).
@@ -49,7 +51,8 @@ iteration. Everything else supports it.
 ## Judge review checklist (from three simulated judges, 25–26 Nov)
 
 Use of Flagsmith
-- [ ] Flagsmith's own dashboard is the referee for broken vs fixed (not only our grader).
+- [x] Flagsmith's own results are the referee for broken vs fixed (API results committed;
+      dashboard screenshots still to take).
 - [ ] The docs server is used in a real round, not just demoed.
 - [ ] Flag flip ships the winner, visible.
 - [ ] Name the interesting metrics: mean (checks), lower-is-better (tokens), a guardrail that tripped.
@@ -73,7 +76,8 @@ Honesty and trust
       commits cannot support.
 - [ ] Every grader check mapped to the Flagsmith doc or organiser guidance it comes from.
 - [ ] Held-out checks identical across all versions, with the commit that shows it.
-- [ ] Referee apps and game runs drawn by a published random rule (seed in the repo).
+- [x] Referee apps drawn by a published random rule (seed in the repo, rule committed first).
+- [ ] Game runs drawn by a published random rule too.
 - [ ] Small model, no internet, scripted visitors, one task, one language: stated up front.
 - [ ] Built vs planned stated in the README.
 - [ ] Every number on the site generated from run files and Flagsmith's API, with the snapshot date.
