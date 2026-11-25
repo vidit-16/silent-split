@@ -11,8 +11,8 @@
 //     hero-broken     today's page, looks fine, every visitor on one identity (the most common
 //                     silent failure on today's page)
 //     hero-fixed      checklist, wired correctly
-// Each pool is sorted by run id. The k-th pick from a pool is sha256(`${SEED}:${slot}:${k}`) mod the
-// pool size, skipping runs already drawn.
+// Each pool is sorted by run id. The k-th pick for a slot is sha256(`${SEED}:${group}-${pool}:${k}:${attempt}`)
+// mod the pool size, with attempt counting up from 0 until it lands on a run not already drawn.
 //
 // Usage: node scripts/showcase-draw.mjs   (writes pilot/showcase/draw.json)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -37,7 +37,7 @@ const slots = [
 const taken = new Set();
 const draw = {
   seed: SEED,
-  rule: 'k-th pick = sha256(`${seed}:${slot}:${k}`) mod pool size, pools sorted by run id, runs already drawn skipped',
+  rule: 'k-th pick = sha256(`${seed}:${group}-${pool}:${k}:${attempt}`) mod pool size; pools sorted by run id; attempt counts up from 0 until the run is not already drawn',
   pool_sizes: Object.fromEntries(Object.entries(pools).map(([k, v]) => [k, v.length])),
   game: [], hero: [],
 };
