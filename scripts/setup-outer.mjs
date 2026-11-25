@@ -1,0 +1,131 @@
+// Creates (idempotently) the outer experiments in the Development environment, where each
+// agent run is an identity and Flagsmith decides which docs version that run receives.
+//   - flag `docs_variant`:    control | node_only | agent_ready      (main experiment)
+//   - flag `docs_variant_aa`: agent_ready | agent_ready_b (identical) (A/A noise check)
+// Usage: node scripts/setup-outer.mjs [--start aa|main]
+import 'dotenv/config';
+
+const API = process.env.FLAGSMITH_API_URL.replace(/\/$/, '');
+const PROJECT = Number(process.env.FLAGSMITH_PROJECT_ID);
+const ENV = process.env.FLAGSMITH_ENVIRONMENT_KEY;
+const H = { Authorization: `Api-Key ${process.env.FLAGSMITH_ADMIN_API_KEY}`, 'Content-Type': 'application/json' };
+const startWhich = process.argv.includes('--start') ? process.argv[process.argv.indexOf('--start') + 1] : null;
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(API + path, { method, headers: H, body: body ? JSON.stringify(body) : undefined });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${text}`);
+  return text ? JSON.parse(text) : null;
+}
+const list = (d) => (Array.isArray(d) ? d : d.results);
+
+async function feature(name, controlValue, variations, description) {
+  let f = list(await api(`/projects/${PROJECT}/features/?search=${name}`)).find((x) => x.name === name);
+  if (!f) f = await api(`/projects/${PROJECT}/features/`, 'POST', { name, initial_value: controlValue, default_enabled: true, description });
+  const existing = list(await api(`/projects/${PROJECT}/features/${f.id}/mv-options/`));
+  const options = [];
+  for (const v of variations) {
+    options.push(existing.find((o) => o.key === v) ??
+      await api(`/projects/${PROJECT}/features/${f.id}/mv-options/`, 'POST', {
+        type: 'unicode', string_value: v, default_percentage_allocation: 0, key: v, feature: f.id,
+      }));
+  }
+  return { f, options };
+}
+
+async function metric(name, aggregation, direction, description) {
+  const found = list(await api(`/environments/${ENV}/experiment-metrics/`)).find((m) => m.name === name);
+  return found ?? api(`/environments/${ENV}/experiment-metrics/`, 'POST', {
+    name, description, aggregation, direction, definition: { version: 1, event: name },
+  });
+}
+
+async function experiment(name, hypothesis, feat, controlValue, allocations, metrics) {
+  let x = list(await api(`/environments/${ENV}/experiments/`)).find((e) => e.name === name);
+  if (!x) {
+    x = await api(`/environments/${ENV}/experiments/`, 'POST', {
+      feature: feat.f.id, name, hypothesis,
+      metrics,
+      experiment_rollout: {
+        enabled: true,
+        rollout_percentage: 100,
+        feature_state_value: { type: 'string', value: controlValue },
+        multivariate_feature_state_values: feat.options.map((o, i) => ({ multivariate_feature_option: o.id, percentage_allocation: allocations[i] })),
+      },
+    });
+  }
+  return x;
+}
+
+const m = {
+  wired: await metric('agent_wired_correctly', 'occurrence', 'up', 'The agent-written integration recorded valid exposures and attributed conversions (graded by running it).'),
+  checks: await metric('agent_checks_passed', 'mean', 'up', 'Grader checks passed, 0-6.'),
+  tokens: await metric('agent_input_tokens', 'mean', 'down', 'Input tokens the agent used for the task.'),
+  broken: await metric('agent_app_broken', 'occurrence', 'down', 'The app failed to start or returned errors to visitors.'),
+  resilient: await metric('agent_resilient', 'occurrence', 'up', 'Held-out check: the page still renders when Flagsmith is unreachable.'),
+};
+const metricsFor = [
+  { metric: m.wired.id, expected_direction: 'increase' },
+  { metric: m.checks.id, expected_direction: 'increase' },
+  { metric: m.tokens.id, expected_direction: 'not_increase' },
+  { metric: m.broken.id, expected_direction: 'not_increase' },
+  { metric: m.resilient.id, expected_direction: 'not_decrease' },
+];
+
+const main = await feature('docs_variant', 'control', ['node_only', 'agent_ready'], 'Which Experimentation docs version a coding-agent run receives');
+const aa = await feature('docs_variant_aa', 'agent_ready', ['agent_ready_b'], 'A/A check: two identical copies of the agent-ready docs');
+
+const xAA = await experiment(
+  'Agent docs A/A (identical docs)',
+  'Two identical copies of the agent-ready docs produce the same wiring success rate; any difference is noise.',
+  aa, 'agent_ready', [50], metricsFor
+);
+const xMain = await experiment(
+  'Agent docs: which Experimentation docs make coding agents wire A/B tests correctly?',
+  "Coding agents given the Node.js-only docs, and the Node.js-only docs plus a 5-item wiring checklist, wire a correct experiment more often than agents given today's live page, without using more tokens.",
+  main, 'control', [33, 33], metricsFor
+);
+
+// Follow-up: the main experiment's guardrail showed agent_ready apps break when Flagsmith is down.
+// v2 adds a 6th checklist item about timeouts and defaults. Primary metric: resilience.
+const v2 = await feature('docs_variant_v2', 'agent_ready', ['agent_ready_v2'], 'Follow-up: agent-ready docs vs agent-ready docs with a fallback item');
+const xV2 = await experiment(
+  'Agent docs v2: does a fallback item fix the resilience guardrail?',
+  'Adding a 6th checklist item (timeout + default value + try/catch) makes agent-written apps keep rendering when Flagsmith is unreachable, without lowering correct wiring or raising tokens.',
+  v2, 'agent_ready', [50],
+  [
+    { metric: m.resilient.id, expected_direction: 'increase' },
+    { metric: m.wired.id, expected_direction: 'not_decrease' },
+    { metric: m.checks.id, expected_direction: 'not_decrease' },
+    { metric: m.tokens.id, expected_direction: 'not_increase' },
+    { metric: m.broken.id, expected_direction: 'not_increase' },
+  ]
+);
+
+// Final round (pre-committed as the last one): v2 fixed resilience but breached the wiring guardrail,
+// mostly via cookie handling. v3 = v2 with a self-check on identity stability. Control = v1.
+const v3 = await feature('docs_variant_v3', 'agent_ready', ['agent_ready_v3'], 'Final round: agent-ready v1 vs v3 (fallback item + identity self-check)');
+const xV3 = await experiment(
+  'Agent docs v3: fallback item plus identity self-check (final round)',
+  'v3 keeps v1\'s wiring success while making apps keep rendering when Flagsmith is unreachable. Pre-committed as the last round: ship v3 only if both hold.',
+  v3, 'agent_ready', [50],
+  [
+    { metric: m.resilient.id, expected_direction: 'increase' },
+    { metric: m.wired.id, expected_direction: 'not_decrease' },
+    { metric: m.checks.id, expected_direction: 'not_decrease' },
+    { metric: m.tokens.id, expected_direction: 'not_increase' },
+    { metric: m.broken.id, expected_direction: 'not_increase' },
+  ]
+);
+
+let started = null;
+const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3 }[startWhich] ?? null;
+if (target && target.status !== 'running') started = await api(`/environments/${ENV}/experiments/${target.id}/start/`, 'POST');
+
+console.log(JSON.stringify({
+  metrics: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.id])),
+  aa: { id: xAA.id, status: started?.id === xAA.id ? started.status : xAA.status },
+  main: { id: xMain.id, status: started?.id === xMain.id ? started.status : xMain.status },
+  v2: { id: xV2.id, status: started?.id === xV2.id ? started.status : xV2.status },
+  v3: { id: xV3.id, status: started?.id === xV3.id ? started.status : xV3.status },
+}, null, 2));
