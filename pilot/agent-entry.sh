@@ -42,7 +42,7 @@ codex exec --json "$@" \
   --skip-git-repo-check \
   --ephemeral \
   -C /work \
-  "$(cat /opt/TASK.md)" > /out/codex.jsonl 2> /out/codex.stderr
+  "$(cat /variant/task.md 2>/dev/null || cat /opt/TASK.md)" > /out/codex.jsonl 2> /out/codex.stderr
 code=$?
 set -e
 end=$(date +%s)

@@ -27,7 +27,7 @@ JSON
 start=$(date +%s)
 set +e
 gemini -m "$MODEL" --yolo --include-directories /work/node_modules --output-format stream-json \
-  -p "$(cat /opt/TASK.md)" > /out/gemini.jsonl 2> /out/gemini.stderr
+  -p "$(cat /variant/task.md 2>/dev/null || cat /opt/TASK.md)" > /out/gemini.jsonl 2> /out/gemini.stderr
 code=$?
 set -e
 end=$(date +%s)

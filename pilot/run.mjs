@@ -114,7 +114,11 @@ async function oneRun(arm, i, identity) {
   const out = path.join(runsDir, runId);
   mkdirSync(out, { recursive: true });
   // `agent_ready_b` is the A/A copy: the same file as `agent_ready`.
-  const doc = path.join(root, 'docs', `${arm.replace(/_b$/, '')}.md`);
+  // `official_<docs>` arms get Flagsmith's own coding-agent prompt (with our answers) as the task,
+  // and `<docs>` as the page it points to. Every other arm gets TASK.md, baked into the image.
+  const official = arm.startsWith('official_');
+  const doc = path.join(root, 'docs', `${arm.replace(/^official_/, '').replace(/_b$/, '')}.md`);
+  const task = official ? ['-v', `${path.join(root, 'official', 'TASK_official.md')}:/variant/task.md:ro`] : [];
   const t0 = Date.now();
   // --auth chatgpt: use the host's Codex ChatGPT login (mounted read-only) instead of API credits.
   const auth = agent === 'gemini' ? ['-e', 'GEMINI_API_KEY']
@@ -127,6 +131,7 @@ async function oneRun(arm, i, identity) {
       ...auth,
       '-e', `MODEL=${model}`,
       '-v', `${doc}:/variant/doc.md:ro`,
+      ...task,
       '-v', `${out}:/out`,
       ...(agent === 'gemini' ? ['toggle-agent-gemini', 'agent-entry-gemini'] : ['toggle-agent', 'agent-entry']),
     ], { timeout: 20 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
