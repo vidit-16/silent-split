@@ -37,6 +37,23 @@ correctly wired experiment should find no winner.
 Raw results: `flagsmith-broken.json`, `flagsmith-fixed.json`. Grader output with per-visitor traces:
 `grade-broken.json`, `grade-fixed.json`.
 
+## Flagsmith's dashboard (screenshots in `screens/`, taken 26 Nov 2026 01:03 IST)
+
+- Broken app, experiment 8 (`broken-overview.jpg`, `broken-analysis.jpg`): "Users enrolled 400",
+  "Collecting data", both variants at 0.0%, and "No conversions recorded yet."
+- Fixed app, experiment 9 (`fixed-overview.jpg`, `fixed-analysis.jpg`): "Users enrolled 200", 108 and
+  92 exposures, 53.7% and 46.7%, credible interval [−37.4%, 11.5%].
+
+The fixed app's page also shows a banner, "Control is the winner ... 85% probability of being the
+best arm. No variant has outperformed it. Consider rolling out Control to all users." That is a
+recommendation to keep Control because no variant beat it, not a measured win: 85% is below the 95%
+Flagsmith's docs give for a winning verdict, and the interval crosses zero. The scripted visitors
+have no preference between the labels, so no difference is the expected result. Calling a null
+result "the winner" may be worth raising with Flagsmith as feedback.
+
+These screenshots are 800 pixels wide, from the app's browser pane. Larger captures for the site
+come later.
+
 Reading it: through the broken app, Flagsmith sees twice as many people as there were, and none of
 them ever converts, so it can say nothing about the button. Through the fixed app, it sees each
 visitor once, joins every sign-up to its exposure, and correctly finds no difference between two

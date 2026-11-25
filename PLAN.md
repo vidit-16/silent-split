@@ -36,7 +36,7 @@ iteration. Everything else supports it.
 6. [x] Flagsmith as referee: drawn by the committed rule, experiments 8 and 9, 200 visitors each.
    Broken: 400 identities, 0 conversions, no inference. Fixed: 200 identities, 101 conversions,
    inconclusive (correct: visitors have no preference). See `pilot/referee/README.md`.
-   [ ] Dashboard screenshots of experiments 8 and 9 (needs the owner signed in to the dashboard).
+   [x] Dashboard screenshots of experiments 8 and 9 (800 px; larger ones for the site later).
 7. [ ] Loop command: drafts the next docs edit from failed runs with evidence, waits for a human to
    approve, sets up the next Flagsmith experiment. Cut to "shown from history" if it threatens 2–6.
 8. [ ] Copy deck (every word of the site; doubles as the voiceover).
@@ -51,8 +51,8 @@ iteration. Everything else supports it.
 ## Judge review checklist (from three simulated judges, 25–26 Nov)
 
 Use of Flagsmith
-- [x] Flagsmith's own results are the referee for broken vs fixed (API results committed;
-      dashboard screenshots still to take).
+- [x] Flagsmith's own results are the referee for broken vs fixed (API results and dashboard
+      screenshots committed).
 - [ ] The docs server is used in a real round, not just demoed.
 - [ ] Flag flip ships the winner, visible.
 - [ ] Name the interesting metrics: mean (checks), lower-is-better (tokens), a guardrail that tripped.
