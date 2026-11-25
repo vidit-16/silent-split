@@ -42,6 +42,17 @@ const resultsFile = path.join(runsDir, `${tag}-results.jsonl`);
 // Experiment mode: Flagsmith assigns each run's docs version and receives its graded outcome.
 //   node pilot/run.mjs --flag docs_variant --total 90 --tag main --parallel 3
 const flagName = args.flag;
+// --docs-server URL: fetch each run's docs from the docs server (docs-server/server.mjs), where the
+// flag decides the version. The server must be serving the same flag.
+const docsServer = args['docs-server']?.replace(/\/$/, '') ?? null;
+const docsPage = args['docs-page'] ?? 'experimentation.md';
+if (docsServer) {
+  const health = await fetch(`${docsServer}/health`).then((r) => r.json()).catch(() => null);
+  if (!health?.ok || health.flag !== flagName) {
+    console.error(`Docs server at ${docsServer} is not serving flag ${flagName} (got ${JSON.stringify(health)})`);
+    process.exit(1);
+  }
+}
 let flagsmith = null;
 if (flagName) {
   const { Flagsmith } = await import('@flagsmith/nodejs');
@@ -109,15 +120,20 @@ function usageFrom(jsonl) {
   return { input_tokens: input, cached_input_tokens: cached, output_tokens: output, commands: commands.length, network_attempts: webish };
 }
 
-async function oneRun(arm, i, identity) {
+async function oneRun(arm, i, identity, servedDocs) {
   const runId = identity ? `${identity}--${arm}` : `${tag}-${arm}-${String(i).padStart(3, '0')}-${Date.now().toString(36)}`;
   const out = path.join(runsDir, runId);
   mkdirSync(out, { recursive: true });
   // `agent_ready_b` is the A/A copy: the same file as `agent_ready`.
   // `official_<docs>` arms get Flagsmith's own coding-agent prompt (with our answers) as the task,
   // and `<docs>` as the page it points to. Every other arm gets TASK.md, baked into the image.
+  // With --docs-server, the page is the one the server delivered, saved with the run.
   const official = arm.startsWith('official_');
-  const doc = path.join(root, 'docs', `${arm.replace(/^official_/, '').replace(/_b$/, '')}.md`);
+  let doc = path.join(root, 'docs', `${arm.replace(/^official_/, '').replace(/_b$/, '')}.md`);
+  if (servedDocs !== undefined) {
+    doc = path.join(out, 'served-docs.md');
+    writeFileSync(doc, servedDocs);
+  }
   const task = official ? ['-v', `${path.join(root, 'official', 'TASK_official.md')}:/variant/task.md:ro`] : [];
   const t0 = Date.now();
   // --auth chatgpt: use the host's Codex ChatGPT login (mounted read-only) instead of API credits.
@@ -260,10 +276,30 @@ if (args.regrade) {
       const i = attempt++;
       flight++;
       const identity = `${tag}-${batch}-${String(i).padStart(3, '0')}`;
-      // Ask Flagsmith which docs version this run gets, WITHOUT recording an exposure yet.
-      const flag = (await flagsmith.getIdentityFlags(identity)).getFlag(flagName);
-      const arm = String(flag.value);
-      const r = await oneRun(arm, i, identity);
+      // Which docs version this run gets, WITHOUT recording an exposure yet. With --docs-server the
+      // agent's docs are fetched from the server, where the flag decides; otherwise the runner asks
+      // Flagsmith directly and mounts the matching file.
+      let arm, variantKey, inExperiment, servedDocs;
+      if (docsServer) {
+        const res = await fetch(`${docsServer}/docs/${docsPage}`, { headers: { 'x-agent-id': identity } });
+        if (!res.ok || res.headers.get('x-docs-assigned') !== 'flagsmith') {
+          // Served without a Flagsmith assignment (fallback): not a valid experiment run. Retry later.
+          console.log(`${identity}  NOT RUN: docs server answered ${res.status} ${res.headers.get('x-docs-assigned')}`);
+          flight--;
+          await new Promise((r) => setTimeout(r, 30000));
+          continue;
+        }
+        arm = res.headers.get('x-docs-variant');
+        variantKey = res.headers.get('x-docs-variant-key');
+        inExperiment = res.headers.get('x-docs-in-experiment') === 'true';
+        servedDocs = await res.text();
+      } else {
+        const flag = (await flagsmith.getIdentityFlags(identity)).getFlag(flagName);
+        arm = String(flag.value);
+        variantKey = flag.variant;
+        inExperiment = Boolean(flag.experiment?.inExperiment);
+      }
+      const r = await oneRun(arm, i, identity, servedDocs);
       r.identity = identity;
       flight--;
       if (r.invalid) {
@@ -272,7 +308,7 @@ if (args.regrade) {
         continue;
       }
       // The run really happened: record the exposure now, then its graded outcome.
-      if (flag.experiment?.inExperiment) flagsmith.trackExposureEvent(flagName, { identifier: identity, value: flag.variant });
+      if (inExperiment) flagsmith.trackExposureEvent(flagName, { identifier: identity, value: variantKey });
       await reportToFlagsmith(identity, r);
       results.push(r);
       completed++;
