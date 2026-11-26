@@ -84,3 +84,31 @@ Flagsmith experiment 5, flag `docs_variant_v2`. The primary metric is resilience
 - **v2:** survives outages, but more often breaks the experiment silently.
 
 **Candidate v3:** turn the identity item into a *self-check* ("load the page twice with the same cookie and confirm the same identifier comes back; your framework may not parse cookies by default"). Agents can verify behaviour; they don't reliably infer it.
+
+## Final round: v3 (adds an identity self-check)
+
+Flagsmith experiment 6, flag `docs_variant_v3`, v1 (`agent_ready`) against v3 (`agent_ready_v3`). The
+rule was set in the experiment's hypothesis before its first run: ship v3 only if wiring holds and
+resilience improves. Round finished 26 Nov 2026, 05:45 IST.
+
+| | Runs | Wired correctly | Still renders when Flagsmith is down | App broken | Avg input tokens |
+|---|---|---|---|---|---|
+| v1 (`agent_ready`) | 70 | 59 (84%) | 13 (19%) | 3 | 117k |
+| v3 (`agent_ready_v3`) | 52 | 48 (92%) | 52 (100%) | 1 | 120k |
+
+**Flagsmith's verdict (v3 against v1):**
+
+| Metric | Result | Rule |
+|---|---|---|
+| Resilience (goal) | **+438.5%** [172.4, 704.5], chance to win 99.9% | improved |
+| Wired correctly (must not decrease) | +9.5% [−4.6, 23.7], chance to win 90.7% | held |
+| Checks passed (must not decrease) | +4.4% [−1.9, 10.8] | held |
+| Input tokens (must not increase) | +2.9% [−10.2, 16.0] | no increase shown |
+| App broken (must not increase) | 1 of 52 vs 3 of 70, too few for an inference | no worse |
+
+**Decision: v3 ships.** Both conditions of the rule hold and no guardrail is breached. It ships by
+setting `docs_variant_v3` to `agent_ready_v3` in Flagsmith.
+
+**Run-to-run variation:** the same v1 checklist wired 54/54 in the main experiment, 48/50 in the v2
+round and 59/70 here. Every comparison above is between versions run side by side in the same round,
+assigned by Flagsmith.

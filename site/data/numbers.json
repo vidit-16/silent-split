@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-25T19:45:15.486Z",
-  "total_graded_runs": 500,
+  "generated_at": "2026-11-26T00:16:12.735Z",
+  "total_graded_runs": 515,
   "model_small": "gpt-5.4-mini",
   "model_frontier": "gpt-6.2-sol",
   "agent": "Codex CLI 0.172.0",
@@ -198,35 +198,35 @@
   },
   "v3": {
     "agent_ready": {
-      "runs": 62,
-      "wired": 52,
-      "wired_rate": 0.8387096774193549,
+      "runs": 70,
+      "wired": 59,
+      "wired_rate": 0.8428571428571429,
       "wired_ci95": [
-        0.727936638858786,
-        0.9099593117112157
+        0.7401175333019485,
+        0.9099237947975207
       ],
       "crashed": 3,
       "crash_causes": {
         "other": 3
       },
-      "looks_fine_but_broken": 8,
+      "looks_fine_but_broken": 9,
       "silent_kinds": {
-        "other": 3,
+        "other": 4,
         "one_identity_ip": 1,
         "new_identity_per_request": 3,
         "one_identity_constant": 1
       },
       "resilient": 13,
-      "mean_input_tokens": 116739,
+      "mean_input_tokens": 116749,
       "mean_agent_seconds": 23
     },
     "agent_ready_v3": {
-      "runs": 45,
-      "wired": 41,
-      "wired_rate": 0.9111111111111111,
+      "runs": 52,
+      "wired": 48,
+      "wired_rate": 0.9230769230769231,
       "wired_ci95": [
-        0.7926642454730684,
-        0.964888883517705
+        0.8182643750912105,
+        0.9696806550257896
       ],
       "crashed": 1,
       "crash_causes": {
@@ -237,9 +237,9 @@
         "new_identity_per_request": 2,
         "other": 1
       },
-      "resilient": 45,
-      "mean_input_tokens": 121330,
-      "mean_agent_seconds": 24
+      "resilient": 52,
+      "mean_input_tokens": 120149,
+      "mean_agent_seconds": 23
     }
   },
   "frontier": {
@@ -583,7 +583,114 @@
     },
     "v3": {
       "experiment": 6,
-      "as_of": null
+      "as_of": "2026-11-26T00:15:19.402222Z",
+      "metrics": {
+        "agent_wired_correctly": {
+          "variants": {
+            "control": {
+              "n": 70,
+              "sum": 59,
+              "sum_squares": 59
+            },
+            "agent_ready_v3": {
+              "n": 52,
+              "sum": 48,
+              "sum_squares": 48
+            }
+          },
+          "inference": {
+            "agent_ready_v3": {
+              "lift": 0.09517601043024777,
+              "ci_low": -0.04616817226093341,
+              "ci_high": 0.23652019312142897,
+              "chance_to_win": 0.9065437832492433
+            }
+          }
+        },
+        "agent_checks_passed": {
+          "variants": {
+            "control": {
+              "n": 70,
+              "sum": 388,
+              "sum_squares": 2236
+            },
+            "agent_ready_v3": {
+              "n": 52,
+              "sum": 301,
+              "sum_squares": 1777
+            }
+          },
+          "inference": {
+            "agent_ready_v3": {
+              "lift": 0.044310071371927044,
+              "ci_low": -0.019289744826004394,
+              "ci_high": 0.10790988756985848,
+              "chance_to_win": 0.9139534926993734
+            }
+          }
+        },
+        "agent_input_tokens": {
+          "variants": {
+            "control": {
+              "n": 70,
+              "sum": 8172431,
+              "sum_squares": 1063820281173
+            },
+            "agent_ready_v3": {
+              "n": 52,
+              "sum": 6247750,
+              "sum_squares": 847441863242
+            }
+          },
+          "inference": {
+            "agent_ready_v3": {
+              "lift": 0.029122508627811267,
+              "ci_low": -0.1015071580117366,
+              "ci_high": 0.15975217526735913,
+              "chance_to_win": 0.33107259667758504
+            }
+          }
+        },
+        "agent_app_broken": {
+          "variants": {
+            "control": {
+              "n": 70,
+              "sum": 3,
+              "sum_squares": 3
+            },
+            "agent_ready_v3": {
+              "n": 52,
+              "sum": 1,
+              "sum_squares": 1
+            }
+          },
+          "inference": {
+            "agent_ready_v3": null
+          }
+        },
+        "agent_resilient": {
+          "variants": {
+            "control": {
+              "n": 70,
+              "sum": 13,
+              "sum_squares": 13
+            },
+            "agent_ready_v3": {
+              "n": 52,
+              "sum": 52,
+              "sum_squares": 52
+            }
+          },
+          "inference": {
+            "agent_ready_v3": {
+              "lift": 4.384615384615384,
+              "ci_low": 1.7242334808965851,
+              "ci_high": 7.044997288334184,
+              "chance_to_win": 0.9993815814521898
+            }
+          }
+        }
+      }
     }
   },
   "referee": {
