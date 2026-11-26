@@ -1,0 +1,10 @@
+{
+  "name": "agent_ready_v4",
+  "from": {
+    "tag": "v3",
+    "arm": "agent_ready_v3",
+    "docs": "pilot/docs/agent_ready_v3.md"
+  },
+  "status": "awaiting approval",
+  "proposed": []
+}

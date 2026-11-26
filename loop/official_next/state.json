@@ -1,0 +1,16 @@
+{
+  "name": "official_next",
+  "from": {
+    "tag": "official",
+    "arm": "official_control",
+    "docs": "pilot/docs/control.md"
+  },
+  "status": "awaiting approval",
+  "proposed": [
+    "breaks_when_flagsmith_down",
+    "crash:browser_sdk_method",
+    "one_identity_ip",
+    "one_identity_constant",
+    "new_identity_per_request"
+  ]
+}
