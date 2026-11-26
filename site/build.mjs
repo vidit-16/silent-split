@@ -430,10 +430,26 @@ node pilot/run.mjs --flag docs_variant_my_version --docs-server http://localhost
 </html>
 `;
 
+// ---------- link preview (rendered to site/assets/preview.png by scripts/preview-shot.mjs) ----------
+const preview = `<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>body{width:1200px;height:630px;overflow:hidden;margin:0;padding:56px 64px;background:var(--bg)}
+.pv h1{font-size:96px;line-height:.9}.pv p{font-size:30px;margin-top:18px;color:var(--muted);max-width:none}
+.pv .lanes{position:absolute;left:64px;right:64px;bottom:56px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.pv .lanes b{display:block;font-size:22px;font-weight:600;margin-bottom:12px}.pv .lanes .tally,.pv .lanes .verdict,.pv .lanes .rows{display:none}
+.pv .big{position:absolute;right:64px;top:56px;font-family:var(--font-display);font-size:96px;letter-spacing:-.05em;color:var(--accent);line-height:.9}</style>
+</head><body class="pv"><h1>Silent Split</h1><p>We A/B tested Flagsmith's experiment docs on coding agents, with Flagsmith.</p>
+<div class="big nums">${m.control.wired}/${m.control.runs} → ${m.agent_ready.wired}/${m.agent_ready.runs}</div>
+<div class="lanes"><div><b>Today's page: one identity for everyone</b><div class="lane">__BROKEN__</div></div><div><b>With the checklist: one per visitor</b><div class="lane">__FIXED__</div></div></div>
+<script type="module">import { laneHTML } from '/lane.js'; const L=${JSON.stringify(lanes)}; for (const k of ['broken','fixed']) document.body.innerHTML=document.body.innerHTML.replace('__'+k.toUpperCase()+'__', laneHTML(L[k],{rows:false}));</script>
+</body></html>`;
+
 // ---------- write ----------
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/runs`, { recursive: true });
 writeFileSync(`${OUT}/index.html`, index);
+writeFileSync(`${OUT}/preview.html`, preview);
 for (const f of ['styles.css', 'lane.js', 'story.js', 'runs.js']) if (existsSync(at(`site/src/${f}`))) cpSync(at(`site/src/${f}`), `${OUT}/${f}`);
 if (existsSync(at('site/src/runs.html'))) {
   writeFileSync(`${OUT}/runs/index.html`, readFileSync(at('site/src/runs.html'), 'utf8').replace('<!--HEAD-->', head('Every run · Silent Split', `All ${num('total_graded_runs')} graded agent runs: docs version, outcome, failure, tokens, and what 20 visitors showed.`)).replace('<!--NAV-->', NAV('runs')));

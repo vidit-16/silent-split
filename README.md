@@ -1,5 +1,7 @@
 # Silent Split
 
+![Silent Split: 1 of 50 wired correctly from today's docs, 54 of 54 with the checklist](site/assets/preview.png)
+
 **We A/B tested the docs that teach A/B testing, using the product they document.**
 
 Coding agents given Flagsmith's experiment docs wire A/B tests that look fine and measure nothing.
