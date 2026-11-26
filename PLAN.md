@@ -53,12 +53,17 @@ iteration. Everything else supports it.
    quick-start commands, PR link. The v3 line says "shipped by changing the flag": the owner's flip must
    happen before the site goes live.
    [x] Game and hero runs drawn by the committed rule and re-graded (`pilot/showcase/`).
-9. [ ] Site: hero (two lanes of 20 visitors), why it breaks, "Would you ship it?", the fix, the side
-   effect and the loop, Flagsmith runs it, small vs frontier, method and limits, use it.
-10. [ ] `/runs` explorer, generated from run files.
-11. [ ] README: hero image, three lines, quick start that runs one turn of the loop on someone else's
-    docs, what is built vs planned.
-12. [ ] Deploy (silentsplit.vercel.app or similar), social preview image.
+9. [x] Site story page (`site/build.mjs`, `site/src/`), direction "The product performs" (seed
+   1190746258). Inspector: 0 FAIL at 1440/768/390. Real pictures: the agents' apps (`scripts/app-shots.mjs`)
+   and Flagsmith's own screens (flag, experiments, results withheld, v2 guardrail, v3 winner, referee).
+   [ ] Re-export run data once `scripts/trace-all.mjs` finishes (main experiment traces), rebuild, commit.
+   [ ] Repo and quick-start links on the page are placeholders until the repo is public (`data-repo`, `data-pr`).
+10. [x] `/runs` explorer: every graded run, filters in the URL, report, checks, trace, diff. Inspector (app
+    rules): 0 FAIL.
+11. [x] README with the preview image, results, how Flagsmith runs it, quick start (one loop turn on your
+    own version of the page), built vs not built. `.env.example`.
+12. [ ] Deploy (silentsplit.vercel.app or similar; owner's account, owner's yes). og:image needs the
+    absolute URL once the domain is known. [x] Preview image `site/assets/preview.png`.
 13. [ ] Captures and video (autopilot tour + real captures), last.
 
 ## Judge review checklist (from three simulated judges, 25–26 Nov)
