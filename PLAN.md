@@ -29,7 +29,8 @@ iteration. Everything else supports it.
 2. [x] v3 round finished (26 Nov 05:45 IST): resilience +438.5%, wiring held, so v3 ships under the
    pre-set rule (`pilot/RESULTS.md`). [ ] Owner flips `docs_variant_v3` to `agent_ready_v3` on camera.
 3. [x] `live_checklist.md` uses the v3 checklist (committed before the round). Experiment 7 started
-   26 Nov ~05:50 IST, docs served by the docs server, 25 per arm. [ ] Read and report the result.
+   26 Nov ~05:50 IST, docs served by the docs server, 25 per arm. [x] Result: 0/43 vs 20/25 (`pilot/official/RESULTS.md`).
+   [ ] Optional: extend to 50 per arm for Flagsmith's own verdict (owner's call, costs credits).
 4. [ ] Upstream PR to Flagsmith's docs with the tested checklist (Thursday evening).
 5. [x] Grader per-visitor trace (validated on all five reference apps and three saved agent apps,
    same verdicts as before). [ ] Re-grade the showcase runs once they are drawn by the published rule.
@@ -62,7 +63,7 @@ Use of Flagsmith
 - [ ] Say plainly that Flagsmith withheld a verdict on the primary metric (control < 5 conversions).
 
 Impact
-- [ ] Official-prompt round run and reported win or lose, pre-registration linked.
+- [x] Official-prompt round run and reported, pre-registration linked: 0/43 vs 20/25.
 - [ ] Upstream PR open early; any response shown.
 - [ ] Quick start works on someone else's docs, not just ours.
 - [ ] Small-model scope stated up front; exact numbers, never slogans: 54/54 at 114k input tokens
