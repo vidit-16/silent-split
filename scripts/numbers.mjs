@@ -54,15 +54,16 @@ const main = load('main');
 const sum = (...tags) => tags.reduce((s, t) => s + load(t).length, 0);
 const out = {
   generated_at: new Date().toISOString(),
-  total_graded_runs: sum('pilot2', 'aa', 'main', 'v2', 'v3', 'sol-check', 'sol'),
+  total_graded_runs: sum('pilot2', 'aa', 'main', 'v2', 'v3', 'official', 'sol-check', 'sol'),
   model_small: 'gpt-5.4-mini', model_frontier: 'gpt-6.2-sol', agent: 'Codex CLI 0.172.0',
   pilot: byArm(load('pilot2')),
   aa: byArm(load('aa')),
   main: byArm(main),
   v2: byArm(load('v2')),
   v3: byArm(load('v3')),
+  official: byArm(load('official')),
   frontier: { first_check: byArm(load('sol-check')), reference: byArm(load('sol')) },
-  flagsmith: { main: await verdict(4), v2: await verdict(5), v3: await verdict(6) },
+  flagsmith: { main: await verdict(4), v2: await verdict(5), v3: await verdict(6), official: await verdict(7) },
   referee: existsSync('pilot/referee/flagsmith-broken.json') ? {
     broken: JSON.parse(readFileSync('pilot/referee/flagsmith-broken.json', 'utf8')),
     fixed: JSON.parse(readFileSync('pilot/referee/flagsmith-fixed.json', 'utf8')),

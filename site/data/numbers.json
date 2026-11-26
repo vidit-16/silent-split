@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-26T00:16:12.735Z",
-  "total_graded_runs": 515,
+  "generated_at": "2026-11-26T00:37:14.244Z",
+  "total_graded_runs": 583,
   "model_small": "gpt-5.4-mini",
   "model_frontier": "gpt-6.2-sol",
   "agent": "Codex CLI 0.172.0",
@@ -240,6 +240,55 @@
       "resilient": 52,
       "mean_input_tokens": 120149,
       "mean_agent_seconds": 23
+    }
+  },
+  "official": {
+    "official_live_checklist": {
+      "runs": 25,
+      "wired": 20,
+      "wired_rate": 0.8,
+      "wired_ci95": [
+        0.6086904946512343,
+        0.9113941536925313
+      ],
+      "crashed": 1,
+      "crash_causes": {
+        "other": 1
+      },
+      "looks_fine_but_broken": 4,
+      "silent_kinds": {
+        "other": 2,
+        "new_identity_per_request": 1,
+        "no_exposures": 1
+      },
+      "resilient": 21,
+      "mean_input_tokens": 140979,
+      "mean_agent_seconds": 23
+    },
+    "official_control": {
+      "runs": 43,
+      "wired": 0,
+      "wired_rate": 0,
+      "wired_ci95": [
+        0,
+        0.08200980441345543
+      ],
+      "crashed": 19,
+      "crash_causes": {
+        "other": 6,
+        "browser_sdk_method": 13
+      },
+      "looks_fine_but_broken": 24,
+      "silent_kinds": {
+        "one_identity_constant": 6,
+        "one_identity_ip": 11,
+        "new_identity_per_request": 3,
+        "other": 2,
+        "no_exposures": 2
+      },
+      "resilient": 6,
+      "mean_input_tokens": 140876,
+      "mean_agent_seconds": 22
     }
   },
   "frontier": {
@@ -688,6 +737,97 @@
               "ci_high": 7.044997288334184,
               "chance_to_win": 0.9993815814521898
             }
+          }
+        }
+      }
+    },
+    "official": {
+      "experiment": 7,
+      "as_of": "2026-11-26T00:36:08.676252Z",
+      "metrics": {
+        "agent_wired_correctly": {
+          "variants": {
+            "control": {
+              "n": 43,
+              "sum": 0,
+              "sum_squares": 0
+            },
+            "official_live_checklist": {
+              "n": 25,
+              "sum": 20,
+              "sum_squares": 20
+            }
+          },
+          "inference": {
+            "official_live_checklist": null
+          }
+        },
+        "agent_checks_passed": {
+          "variants": {
+            "control": {
+              "n": 43,
+              "sum": 73,
+              "sum_squares": 163
+            },
+            "official_live_checklist": {
+              "n": 25,
+              "sum": 136,
+              "sum_squares": 774
+            }
+          },
+          "inference": {
+            "official_live_checklist": null
+          }
+        },
+        "agent_input_tokens": {
+          "variants": {
+            "control": {
+              "n": 43,
+              "sum": 6057665,
+              "sum_squares": 966192510045
+            },
+            "official_live_checklist": {
+              "n": 25,
+              "sum": 3524478,
+              "sum_squares": 542756377902
+            }
+          },
+          "inference": {
+            "official_live_checklist": null
+          }
+        },
+        "agent_app_broken": {
+          "variants": {
+            "control": {
+              "n": 43,
+              "sum": 19,
+              "sum_squares": 19
+            },
+            "official_live_checklist": {
+              "n": 25,
+              "sum": 1,
+              "sum_squares": 1
+            }
+          },
+          "inference": {
+            "official_live_checklist": null
+          }
+        },
+        "agent_resilient": {
+          "variants": {
+            "control": {
+              "n": 43,
+              "sum": 6,
+              "sum_squares": 6
+            },
+            "official_live_checklist": {
+              "n": 25,
+              "sum": 21,
+              "sum_squares": 21
+            }
+          },
+          "inference": {
+            "official_live_checklist": null
           }
         }
       }
