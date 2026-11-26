@@ -30,7 +30,7 @@ const CHECK = {
 };
 
 const params = new URLSearchParams(location.search);
-const state = { round: params.get('round') ?? '', q: params.get('q') ?? '', docs: params.get('docs') ?? '', outcome: params.get('outcome') ?? '', model: params.get('model') ?? '', shown: PAGE };
+const state = { round: params.has('round') ? params.get('round') : (params.size || location.hash ? '' : 'main'), q: params.get('q') ?? '', docs: params.get('docs') ?? '', outcome: params.get('outcome') ?? '', model: params.get('model') ?? '', shown: PAGE };
 let runs = [];
 
 const data = await fetch('/data/runs.json').then((r) => r.json());
@@ -59,6 +59,7 @@ function filtered() {
 function sync() {
   const p = new URLSearchParams();
   for (const k of ['round', 'q', 'docs', 'outcome', 'model']) if (state[k]) p.set(k, state[k]);
+  if (!state.round) p.set('round', '');
   history.replaceState(null, '', `${location.pathname}${p.size ? `?${p}` : ''}${location.hash}`);
   render();
 }
@@ -70,7 +71,7 @@ function render() {
   $('#ex-rows').innerHTML = rows.slice(0, state.shown).map((r) => `<tr data-id="${esc(r.id)}" tabindex="0" aria-selected="${location.hash === `#${r.id}`}">
     <td><span class="id">${esc(r.id)}</span><span class="sub muted">${esc(r.round_name)} · ${esc(r.model)}</span></td>
     <td>${esc(r.docs)}</td>
-    <td><span class="mark ${r.outcome}">${esc(OUTCOME[r.outcome])}</span>${r.kinds.length && !r.wired ? `<span class="sub muted">${esc(KIND[r.kinds[0]] ?? r.kinds[0])}</span>` : ''}</td>
+    <td><span class="mark ${r.outcome}">${esc(OUTCOME[r.outcome])}</span>${r.kinds.length && !r.wired && r.kinds[0] !== 'crash:other' ? `<span class="sub muted">${esc(KIND[r.kinds[0]] ?? r.kinds[0])}</span>` : ''}</td>
     <td class="r nums">${r.identities}</td>
     <td class="r nums">${r.checks_passed} <span class="muted">/${r.checks_total}</span></td>
     <td class="r nums">${r.input_tokens != null ? `${Math.round(r.input_tokens / 1000)}k` : '—'}</td>
