@@ -84,8 +84,9 @@ Note on the examples' identifiers: Every example uses one fixed identifier. Agen
 not the string. With the Node-only page, 62 of 70 apps gave every visitor one identity: 37 used the IP
 address and 25 a name they made up [main.node_only.silent_kinds]. Nothing errors, and the test is dead.
 
-Note on `eventProcessorConfig`: Setting it without `enableEvents: true` throws an error. The page doesn't say
-so; 2 runs hit it [main.control.crash_causes.events_without_enableEvents].
+Note on `eventProcessorConfig`: Setting it without `enableEvents: true` throws an error, in Node.js too. The
+page says so only under the JavaScript tab, not the Node.js one; 2 Node.js runs hit it
+[main.control.crash_causes.events_without_enableEvents].
 
 Note on what's missing: Nothing here says what to do when Flagsmith can't be reached.
 

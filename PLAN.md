@@ -111,6 +111,8 @@ Clarity
   for those rounds; only the official-prompt round was committed first.
 - The same v1 checklist wired 54/54, 48/50 and 59/70 across rounds: show the variation, never only 54/54.
 - "Crashed" in the generated numbers means failed to start or returned errors to visitors.
+- The page does warn that `eventProcessorConfig` needs `enableEvents: true`, but only under the JavaScript
+  tab; both runs that hit it used the Node.js SDK. Never say the page doesn't mention it.
 
 - The headline must cover both failure classes: 29/50 looked fine and measured nothing, 20/50 crashed.
 - The docs exhibit is the Markdown the agents read, dated 24 Nov 2026, credited (Flagsmith, BSD-3).
