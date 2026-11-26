@@ -1,0 +1,38 @@
+<!--HEAD-->
+<body class="app">
+<!--NAV-->
+<main class="explorer wrap">
+  <div class="ex-title">
+    <div>
+      <h1>Every run</h1>
+      <p class="muted small" id="ex-fresh">Loading the runs…</p>
+    </div>
+    <a class="link small" href="/">Back to the story</a>
+  </div>
+  <div class="ex-tabs" role="tablist" aria-label="Round" id="ex-rounds"></div>
+  <form class="ex-bar" id="ex-bar" aria-label="Filter runs">
+    <label class="sr-only" for="f-q">Search run id</label>
+    <input id="f-q" name="q" type="search" placeholder="Search run id" autocomplete="off">
+    <label><span class="muted">Docs</span> <select name="docs" id="f-docs"><option value="">Any</option></select></label>
+    <label><span class="muted">Outcome</span> <select name="outcome" id="f-outcome">
+      <option value="">Any</option><option value="wired">Wired correctly</option><option value="looks_fine">Looked fine, measured nothing</option><option value="crashed">Crashed or returned errors</option>
+    </select></label>
+    <label><span class="muted">Model</span> <select name="model" id="f-model"><option value="">Any</option></select></label>
+    <span class="ex-count nums" id="ex-count" aria-live="polite"></span>
+  </form>
+  <div class="ex-split">
+    <div class="ex-table-wrap">
+      <table class="ex-table">
+        <thead><tr><th scope="col">Run</th><th scope="col">Docs</th><th scope="col">Outcome</th><th scope="col" class="r">Identities</th><th scope="col" class="r">Checks</th><th scope="col" class="r">Input tokens</th><th scope="col" class="r">Agent time</th></tr></thead>
+        <tbody id="ex-rows"></tbody>
+      </table>
+      <button class="button quiet ex-more" id="ex-more" hidden>Show more</button>
+    </div>
+    <aside class="ex-detail" id="ex-detail" aria-live="polite">
+      <p class="muted">Pick a run to see the agent's report, the grader's checks, what the 20 visitors showed and the code it wrote.</p>
+    </aside>
+  </div>
+</main>
+<script type="module" src="/runs.js"></script>
+</body>
+</html>

@@ -18,6 +18,7 @@ const pct = (x, d = 1) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(d)
 const ci = ([a, b]) => `${(a * 100).toFixed(1)}–${(b * 100).toFixed(1)}%`;
 const inf = (exp, metric, arm) => { const i = num(`flagsmith.${exp}.metrics.${metric}.inference.${arm}`); return i; };
 const range = (i) => `${pct(i.lift)} (${pct(i.ci_low)} to ${pct(i.ci_high)})`;
+const runsLink = (q, text) => `<a class="link" href="/runs/?${new URLSearchParams(q)}">${text}</a>`;
 const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 // ---------- lanes from the showcase traces ----------
@@ -193,7 +194,7 @@ ${NAV('story')}
 <main>
 <section class="hero wrap" aria-labelledby="h-hero">
   <h1 id="h-hero" data-rise style="--i:0">Agents wired ${m.control.runs} A/B tests. One worked.</h1>
-  <p class="intro" data-rise style="--i:1">We gave a small coding model Flagsmith's experiment docs and a real app, ${m.control.runs} times. In ${m.control.looks_fine_but_broken} runs the app looked fine and measured nothing. ${m.control.crashed} crashed or returned errors. With a six-item checklist added to the docs: ${m.agent_ready.wired} of ${m.agent_ready.runs}.</p>
+  <p class="intro" data-rise style="--i:1">We gave a small coding model Flagsmith's experiment docs and a real app, ${m.control.runs} times. In ${runsLink({ round: 'main', docs: "Today's page", outcome: 'looks_fine' }, `${m.control.looks_fine_but_broken} runs`)} the app looked fine and measured nothing. ${runsLink({ round: 'main', docs: "Today's page", outcome: 'crashed' }, `${m.control.crashed}`)} crashed or returned errors. With a six-item checklist added to the docs: ${runsLink({ round: 'main', docs: 'The checklist' }, `${m.agent_ready.wired} of ${m.agent_ready.runs}`)}.</p>
   <div class="actions" data-rise style="--i:2"><a class="button" href="#ship">Would you ship it?</a><a class="link" href="/runs/">See all ${num('total_graded_runs')} runs</a></div>
   <div class="stage">
     <div class="fragment lane" data-ui id="hero-lane">
@@ -371,8 +372,8 @@ ${NAV('story')}
     <div class="side">
       <div class="tile" data-reveal style="--i:1">
         <div class="pair">
-          <div><b>${off.official_control.wired}/${off.official_control.runs}</b><span>wired correctly from today's page</span></div>
-          <div><b>${off.official_live_checklist.wired}/${off.official_live_checklist.runs}</b><span>with the checklist added</span></div>
+          <div><b><a href="/runs/?round=official&amp;docs=${encodeURIComponent("Today's page")}">${off.official_control.wired}/${off.official_control.runs}</a></b><span>wired correctly from today's page</span></div>
+          <div><b><a href="/runs/?round=official&amp;docs=${encodeURIComponent("Today's page with the checklist")}">${off.official_live_checklist.wired}/${off.official_live_checklist.runs}</a></b><span>with the checklist added</span></div>
         </div>
       </div>
       <dl class="facts small">

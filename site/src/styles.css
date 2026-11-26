@@ -294,6 +294,8 @@ p + p { margin-top: 0.9em; }
 .mosaic .tile { background: var(--accent); color: var(--accent-ink); padding: 28px; aspect-ratio: 4 / 3.1; display: grid; align-content: space-between; }
 .mosaic .tile .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .mosaic .tile b { display: block; font-family: var(--font-display); font-size: clamp(3rem, 2rem + 3vw, 5rem); line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.mosaic .tile a { text-decoration: none; color: inherit; }
+.mosaic .tile a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .mosaic .tile span { display: block; font-size: 15px; margin-top: 8px; line-height: 1.3; }
 .mosaic .facts { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 14px; }
 .mosaic .facts dt { color: var(--muted); }
@@ -465,4 +467,66 @@ p + p { margin-top: 0.9em; }
 /* On phones nothing waits for a scroll reveal: content is always there. */
 @media (max-width: 767px) {
   .js [data-reveal], .js .shutter, .js .shutter img { opacity: 1; transform: none; clip-path: none; }
+}
+
+/* ---------- run explorer (app screen, data-ui throughout: "data terminal" style) ---------- */
+.app .explorer { padding-top: 40px; padding-bottom: 80px; }
+.ex-title { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.ex-title h1 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }
+.ex-title p { margin-top: 6px; max-width: 80ch; }
+.ex-tabs { display: flex; gap: 24px; margin-top: 28px; border-bottom: 1px solid #222a3b; overflow-x: auto; } /* taste-skill-ignore: app screen tab rule */
+.ex-tabs button { padding: 10px 0 11px; font-size: 14px; color: var(--muted); white-space: nowrap; border-bottom: 1px solid transparent; margin-bottom: -1px; } /* taste-skill-ignore: app selection line */
+.ex-tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); }
+.ex-tabs button:hover { color: var(--ink); }
+.ex-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 24px; font-size: 14px; }
+.ex-bar input, .ex-bar select { height: 34px; background: var(--surface); border: 1px solid #262e40; color: var(--ink); padding: 0 10px; border-radius: 4px; font-size: 14px; } /* taste-skill-ignore: form fields */
+.ex-bar input { width: 260px; }
+.ex-bar label { display: flex; gap: 8px; align-items: center; }
+.ex-count { margin-left: auto; color: var(--muted); }
+.ex-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; margin-top: 20px; align-items: start; }
+.ex-table-wrap { min-width: 0; }
+.ex-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ex-table th { text-align: left; font-weight: 400; color: var(--muted); font-size: 13px; padding: 0 12px 8px 0; }
+.ex-table td { padding: 10px 12px 10px 0; border-top: 1px solid #1a2030; vertical-align: top; } /* taste-skill-ignore: real table */
+.ex-table .r { text-align: right; }
+.ex-table tr[data-id] { cursor: pointer; }
+.ex-table tr[data-id]:hover td { background: var(--surface); }
+.ex-table tr[aria-selected='true'] td { background: var(--surface); }
+.ex-table tr[aria-selected='true'] td:first-child { box-shadow: inset 1px 0 0 var(--accent); } /* taste-skill-ignore: app selection line */
+.ex-table .id { display: block; font-size: 13px; }
+.ex-table .sub { display: block; font-size: 13px; margin-top: 2px; }
+.mark { font-size: 14px; }
+.mark.wired { color: var(--good); }
+.mark.crashed { color: var(--bad); }
+.mark.looks_fine { color: #f0c36a; }
+.ex-more { margin-top: 16px; }
+.ex-detail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); padding: 24px; border-radius: 6px; font-size: 14px; }
+.ex-detail h2 { font-family: var(--font-text); font-size: 18px; letter-spacing: 0; line-height: 1.3; word-break: break-all; }
+.ex-detail h3 { font-family: var(--font-text); font-size: 14px; font-weight: 600; letter-spacing: 0; margin: 24px 0 10px; }
+.ex-detail .verdict-line { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.ex-detail .kind { background: var(--raised); padding: 2px 8px; font-size: 13px; }
+.ex-detail .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #222a3b; margin-top: 16px; }
+.ex-detail .facts div { background: var(--surface); padding: 10px 12px 10px 0; }
+.ex-detail .facts dt { color: var(--muted); font-size: 13px; }
+.ex-detail .facts dd { font-size: 18px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.checks li { display: grid; grid-template-columns: 48px 1fr; gap: 8px; }
+.checks li span { font-size: 13px; }
+.checks li.pass span { color: var(--good); }
+.checks li.fail span { color: var(--bad); }
+.ex-detail .lane { background: var(--bg); border-radius: 6px; }
+.ex-detail .report { white-space: pre-wrap; line-height: 1.5; max-width: none; }
+.ex-detail .report code { color: var(--accent); }
+.ex-detail pre { background: var(--bg); padding: 14px; font-size: 12.5px; line-height: 1.5; overflow-x: auto; margin: 0; }
+.diff .add { color: var(--good); }
+.diff .del { color: var(--bad); }
+.diff .hunk, .diff .file { color: var(--muted); }
+.log { color: #f0c36a; white-space: pre-wrap; }
+@media (max-width: 1000px) {
+  .ex-split { grid-template-columns: 1fr; }
+  .ex-detail { position: static; max-height: none; }
+  .ex-table th:nth-child(n+4), .ex-table td:nth-child(n+4) { display: none; }
+  .ex-bar input { width: 100%; }
+  .ex-count { margin-left: 0; }
+  .ex-detail .facts { grid-template-columns: 1fr 1fr; }
 }
