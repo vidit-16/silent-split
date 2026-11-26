@@ -74,7 +74,8 @@ Use of Flagsmith
 Impact
 - [x] Official-prompt round run and reported, pre-registration linked: 0/43 vs 20/25.
 - [ ] Upstream PR open early; any response shown.
-- [ ] Quick start works on someone else's docs, not just ours.
+- [ ] Quick start works for someone else's version of the page (draft/approve/serve/run). The grader is
+      task-specific: never claim it tests any docs.
 - [ ] Small-model scope stated up front; exact numbers, never slogans: 54/54 at 114k input tokens
       per run vs frontier 19/20 at 252k on today's page.
 - [ ] Optional: checklist shared in the hackathon Discord as help, framed as service.

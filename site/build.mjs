@@ -212,10 +212,10 @@ ${NAV('story')}
 </section>
 
 <section class="section wrap" id="idea" aria-labelledby="h-idea">
+  <h2 id="h-idea" class="idea-head" data-reveal>An A/B test of the A/B testing docs</h2>
+  <p class="intro-copy idea-intro" data-reveal style="--i:1">We ran it with the product the docs are for. ${num('total_graded_runs')} runs, every one graded by running the code the agent wrote.</p>
   <div class="grid pinned">
     <div class="steps">
-      <h2 id="h-idea" data-reveal>An A/B test of the docs that teach A/B testing</h2>
-      <p class="intro-copy" data-reveal style="--i:1">We ran it with the product the docs are for. ${num('total_graded_runs')} runs, every one graded by running the code the agent wrote.</p>
       ${stepsIdea.map((s, i) => `<div class="step${i === 0 ? ' active' : ''}" data-step="${i}"><p>${esc(s.say)}</p><p>${esc(s.more)}</p></div>`).join('\n      ')}
     </div>
     <div class="holder">
@@ -400,18 +400,19 @@ ${NAV('story')}
 
 <section class="wrap cta" aria-labelledby="h-use">
   <div class="say">
-  <h2 id="h-use">Run it on your docs</h2>
-  <p>Start the docs server with your versions, point the runner at your task, and read Flagsmith's verdict.</p>
+  <h2 id="h-use">Test your own version of the page</h2>
+  <p>Let the loop draft the next version from a round's failed runs, or write your own. Approving it creates the Flagsmith experiment; the same agents, app and grader then run against it, and Flagsmith gives the verdict.</p>
   <div class="actions"><a class="button" href="https://github.com/" data-repo="quickstart">Read the quick start</a><a class="link" href="https://github.com/Flagsmith/flagsmith/pulls" data-pr>The checklist, as a pull request to Flagsmith's docs</a></div>
   </div>
-<pre data-ui aria-label="Quick start"><span class="muted"># 1. serve two versions of your docs, split by a Flagsmith flag</span>
-node docs-server/server.mjs docs-server/experiments/your-docs.json
+<pre data-ui aria-label="Quick start"><span class="muted"># draft the next version from what failed (then edit loop/my_version/docs.md as you like)</span>
+node scripts/loop.mjs draft --tag official --arm official_control --name my_version
 
-<span class="muted"># 2. let agents do your task with whichever version Flagsmith picks</span>
-node pilot/run.mjs --flag your_docs_flag --docs-server http://localhost:4100 --min-per-arm 50
+<span class="muted"># a person approves it at a terminal: this creates the Flagsmith experiment</span>
+node scripts/loop.mjs approve --name my_version
 
-<span class="muted"># 3. draft the next version from what failed</span>
-node scripts/loop.mjs draft --tag your-round --arm your-version --name next</pre>
+<span class="muted"># start the experiment in Flagsmith, then serve the docs and run the agents</span>
+node docs-server/server.mjs docs-server/experiments/my_version.json
+node pilot/run.mjs --flag docs_variant_my_version --docs-server http://localhost:4100   --min-per-arm 50 --expected-arms official_control,my_version --tag my_version</pre>
 </section>
 </main>
 

@@ -201,10 +201,12 @@ quota and none counted.
 
 ## 12. Use it
 
-**Run it on your docs**
+**Test your own version of the page**
 
-Three commands: start the docs server with your versions, point the runner at your task, then read
-Flagsmith's verdict. {{commands from the README quick start}}
+Let the loop draft the next version from a round's failed runs, or write your own. Approving it creates
+the Flagsmith experiment; the same agents, app and grader then run against it, and Flagsmith gives the
+verdict. (Commands: draft, approve, serve, run, as in the README quick start.) The grader is specific to
+this task, so this tests versions of Flagsmith's experiment docs, not any docs.
 
 The checklist is open in a pull request to Flagsmith's docs: {{PR link}}.
 

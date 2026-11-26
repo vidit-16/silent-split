@@ -136,23 +136,24 @@ p + p { margin-top: 0.9em; }
 /* ---------- the idea: pinned fragment, changing state ---------- */
 .pinned { align-items: start; }
 .pinned .steps { grid-column: 1 / span 5; }
-.pinned h2 { font-size: clamp(1.5rem, 1.1rem + 1vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; max-width: 22ch; }
+.idea-head { font-size: var(--step-head); }
+.idea-intro { margin-top: 20px; max-width: 52ch; }
 .pinned .step { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; }
 .pinned .step p:first-child { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--muted); max-width: 22ch; transition: color 300ms ease; }
 .pinned .step.active p:first-child { color: var(--ink); }
 .pinned .step p + p { font-size: 1rem; margin-top: 14px; max-width: 40ch; }
 .pinned .holder { grid-column: 7 / span 6; position: sticky; top: 14vh; }
-.pinned .board { background: var(--raised); padding: 40px; min-height: 520px; }
+.pinned .board { background: var(--raised); padding: 48px; min-height: 600px; }
 .pinned .state { display: none; }
 .pinned .state.on { display: block; }
-.pinned .intro-copy { margin-top: 28px; max-width: 46ch; }
-.term { background: var(--surface); font-size: 14px; line-height: 1.55; padding: 16px 18px; border-radius: 6px; overflow: hidden; }
+
+.term { background: var(--surface); font-size: 15px; line-height: 1.6; padding: 20px 22px; border-radius: 6px; overflow: hidden; }
 .term .k { color: var(--muted); }
 .term .v { color: var(--accent); }
-.term pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-code); font-size: 13px; }
+.term pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-code); font-size: 14.5px; line-height: 1.65; }
 .term pre .add { color: var(--good); }
-.term h3 { font-family: var(--font-text); font-weight: 600; letter-spacing: 0; font-size: 14px; line-height: 1.4; margin-bottom: 10px; }
-.term + .term { margin-top: 14px; }
+.term h3 { font-family: var(--font-text); font-weight: 600; letter-spacing: 0; font-size: 15px; line-height: 1.4; margin-bottom: 12px; }
+.term + .term, .lane + .term { margin-top: 18px; }
 
 /* ---------- would you ship it: input half, output half ---------- */
 .split { display: grid; grid-template-columns: 1fr 1fr; min-height: 90svh; position: relative; }
