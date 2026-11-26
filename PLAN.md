@@ -21,7 +21,8 @@ iteration. Everything else supports it.
 - One site, two routes: `/` story, `/runs` explorer (a table plus run pages, nothing more).
 - No assistant name anywhere; commits in the owner's own style; nothing backdated.
 - Open-weights models untested (no GPU, free tiers far below one agent run). Stated in Limitations.
-- Upstream PR opened Thursday evening, after the v3 verdict; the official-prompt result added later.
+- Upstream PR goes out 27 Nov, after the official round reaches 50 per arm, so it carries Flagsmith's
+  own verdict on the official prompt as well as the v3 verdict.
 
 ## Build order and status
 
@@ -30,8 +31,10 @@ iteration. Everything else supports it.
    pre-set rule (`pilot/RESULTS.md`). [ ] Owner flips `docs_variant_v3` to `agent_ready_v3` on camera.
 3. [x] `live_checklist.md` uses the v3 checklist (committed before the round). Experiment 7 started
    26 Nov ~05:50 IST, docs served by the docs server, 25 per arm. [x] Result: 0/43 vs 20/25 (`pilot/official/RESULTS.md`).
-   [ ] Optional: extend to 50 per arm for Flagsmith's own verdict (owner's call, costs credits).
-4. [ ] Upstream PR to Flagsmith's docs with the tested checklist (Thursday evening).
+   [ ] Extend to 50 per arm on 27 Nov after the 05:40 IST free-allowance reset (owner chose free over
+   paid credits; the remaining paid credits are kept as a reserve). Add Flagsmith's verdict to RESULTS.md.
+4. [ ] Upstream PR to Flagsmith's docs with the tested checklist, sent 27 Nov with both verdicts.
+   Draft the text today; the owner reads it and says yes before it is opened.
 5. [x] Grader per-visitor trace (validated on all five reference apps and three saved agent apps,
    same verdicts as before). [ ] Re-grade the showcase runs once they are drawn by the published rule.
 6. [x] Flagsmith as referee: drawn by the committed rule, experiments 8 and 9, 200 visitors each.
