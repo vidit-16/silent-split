@@ -26,10 +26,10 @@ iteration. Everything else supports it.
 ## Build order and status
 
 1. [x] Docs server: the flag decides which docs each agent receives (`docs-server/`).
-2. [ ] v3 round finishes (auto-restart 5:40 AM IST 26 Nov), read Flagsmith experiment 6, apply the
-   pre-committed rule, flip the flag on camera if it ships.
-3. [ ] Rebuild `live_checklist.md` from the shipped checklist; commit; start experiment 7; run the
-   official-prompt round through the docs server (target 25 per arm, 50 if credits allow).
+2. [x] v3 round finished (26 Nov 05:45 IST): resilience +438.5%, wiring held, so v3 ships under the
+   pre-set rule (`pilot/RESULTS.md`). [ ] Owner flips `docs_variant_v3` to `agent_ready_v3` on camera.
+3. [x] `live_checklist.md` uses the v3 checklist (committed before the round). Experiment 7 started
+   26 Nov ~05:50 IST, docs served by the docs server, 25 per arm. [ ] Read and report the result.
 4. [ ] Upstream PR to Flagsmith's docs with the tested checklist (Thursday evening).
 5. [x] Grader per-visitor trace (validated on all five reference apps and three saved agent apps,
    same verdicts as before). [ ] Re-grade the showcase runs once they are drawn by the published rule.
