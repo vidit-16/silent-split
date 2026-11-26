@@ -23,4 +23,4 @@ we had done by hand. Neither was approved or run.
 | Draft | From | What the loop proposed |
 |---|---|---|
 | `agent_ready_v4` | v3 (52 runs, 48 wired) | Nothing. The 4 failures are each too rare or already covered by the docs; the loop has nothing left to add. |
-| `official_next` | Flagsmith's own prompt with today's page (43 runs, 0 wired) | Five items: still works when Flagsmith is down (37 runs), server SDK calls only (13), never the IP address (11), never a fixed identifier (6), check the identifier is stable (3). Four of them match the checklist written by hand; the fifth (server SDK calls only) is new. |
+| `official_next` | Flagsmith's own prompt with today's page (43 runs, 0 wired) | Five items: still works when Flagsmith is down (37 runs), server SDK calls only (13), never the IP address (11), never a fixed identifier (6), check the identifier is stable (3). Three match items of the hand-written checklist (Flagsmith down, fixed identifier, stable-identifier check); two are new: never the IP address, and server SDK calls only. |
