@@ -123,10 +123,13 @@ So we didn't ship it. The next version added a fallback item. It fixed the outag
 cookies read without a parser, and Flagsmith flagged that too: −17.0% (−28.8% to −5.2%) [flagsmith.v2].
 
 The third version asks the agent to check its own identity handling: load the page twice, and confirm
-the same identifier comes back. {{v3 result}}. Our rule, written down before the round: ship only if
-wiring holds and the outage case improves. {{v3 decision}}, shipped by changing the flag in Flagsmith.
+the same identifier comes back. Wiring held: 48 of 52 against 59 of 70 [v3.agent_ready_v3.wired;
+v3.agent_ready.wired], +9.5% (−4.6% to +23.7%). And every app still rendered with Flagsmith down: 52 of
+52 against 13 of 70 [v3.agent_ready_v3.resilient; v3.agent_ready.resilient], +438.5% (+172.4% to
++704.5%) [flagsmith.v3]. Our rule, written down before the round: ship only if wiring holds and the
+outage case improves. It passed both, and shipped by changing the flag in Flagsmith.
 
-Small print: The same first checklist wired 54 of 54, 48 of 50 and 52 of 62 across three rounds
+Small print: The same first checklist wired 54 of 54, 48 of 50 and 59 of 70 across three rounds
 [main/v2/v3 agent_ready]. Agents vary from run to run, which is why every comparison here ran side by
 side in the same round.
 
@@ -137,8 +140,10 @@ side in the same round.
 Flagsmith runs the experiment. The failed runs show what went wrong. That becomes a drafted change to
 the docs, and a person approves it. Flagsmith tests the new version against the old one, with
 guardrails. The winner ships by flag. We went round once, by hand: today's page → the checklist → v2 →
-v3. {{`silent-split loop` drafts the next edit for you; a person still decides. Only if the loop
-command is built; otherwise this line says the loop was run by hand.}}
+v3. Now a command does the drafting: it groups the failed runs, proposes one item per common failure
+with the agents' own code as evidence, and waits for a person to approve it. Run on v3, it found nothing
+left to add. Run on Flagsmith's own prompt with today's page, it drafted five items from 43 runs, three
+of them ones we had written by hand.
 
 ## 8. Flagsmith runs it
 
@@ -162,7 +167,9 @@ screenshots.)
 
 The hackathon page suggests pasting Flagsmith's setup prompt into a coding agent. We tested it,
 unchanged, with today's page and with the checklist added, every SDK tab kept. Registered before the
-first run. {{official-prompt result, win or lose}}
+first run. With today's page, 0 of 43 agents wired it [official.official_control.wired], and 19
+crashed [official.official_control.crashed]. With the checklist added, 20 of 25
+[official.official_live_checklist.wired]. {{Flagsmith's verdict once both reach 50}}
 
 ## 10. Who this is for
 
@@ -171,7 +178,7 @@ first run. {{official-prompt result, win or lose}}
 Frontier models mostly manage without help: 19 of 20 from today's page. Small models don't, and small
 models are what teams run in CI and automation, at a fraction of the cost. With the checklist, the
 small model wired 54 of 54 at 114k input tokens a run; the frontier model used 252k.
-{{Gemini line, or: Gemini and open-weights models untested; see Limitations.}}
+Other agents are untested: Gemini CLI hit its free quota on every run; see Limitations.
 
 ## 11. How we kept it honest
 
@@ -188,7 +195,8 @@ small model wired 54 of 54 at 114k input tokens a run; the frontier model used 2
 
 Limits: one task, one app, Node.js only. One small model and one frontier model. The agents had no
 internet. Visitors are scripted. No open-weights model (no GPU here, and free hosted tiers are far
-smaller than one agent run).
+smaller than one agent run). One agent, Codex CLI: Gemini CLI was set up, but every run hit its free
+quota and none counted.
 
 ## 12. Use it
 
@@ -218,7 +226,7 @@ The checklist is open in a pull request to Flagsmith's docs: {{PR link}}.
 6. And Flagsmith ran the whole thing: it chose which docs each agent read, and it gave the verdict.
 7. Then our guardrail caught us. With the checklist, apps broke when Flagsmith was down. So we didn't
    ship it.
-8. Version two fixed that, and broke the wiring. Version three: {{v3 result}}. Shipped by a flag flip.
+8. Version two fixed that, and broke the wiring. Version three kept the wiring, and every app survived the outage. Shipped by a flag flip.
 9. Frontier models mostly manage without help, at twice the tokens. Small models need the docs.
 10. Every rule set in Flagsmith before the runs. Every run published.
 11. It's a tool you can run on your own docs, and it's a pull request to Flagsmith's.
