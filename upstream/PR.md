@@ -5,8 +5,7 @@ The changed file is `upstream/run-an-experiment.mdx` (25 lines added, nothing el
 repo's `prettier@3.4.2 --check`). `run-an-experiment.orig.mdx` is the page as of `141b97fe8b`
 (23 Nov 2026), the version every round tested against.
 
-Placeholders to fill before opening: `{{repo}}` (public link to this repository), `{{official verdict}}`
-(Flagsmith's result for experiment 7 once both versions reach 50).
+Placeholder to fill before opening: `{{repo}}` (public link to this repository).
 
 ---
 
@@ -45,12 +44,18 @@ and conversions were attributed to the right visitor.
 
 | Page | Runs | Wired correctly | Still serves the page when Flagsmith is down |
 | --- | --- | --- | --- |
-| Today's page | 43 | 0 (0–8%) | 6 |
-| Today's page + this checklist (this PR) | 25 | 20 (61–91%) | 21 |
+| Today's page | 64 | 0 (0–6%) | 9 |
+| Today's page + this checklist (this PR) | 50 | 33 (52–78%) | 42 |
 
-Of the 24 runs on today's page that looked fine, 11 used the IP address as the identity, 6 an identifier the agent
-made up, and 3 a new identity per request. 13 others called browser-SDK methods that don't exist in
-`flagsmith-nodejs`. Flagsmith's analysis: {{official verdict}}.
+Of the 39 runs on today's page that looked fine, 17 used the IP address as the identity, 11 an identifier the agent
+made up, and 3 a new identity per request. 16 others called browser-SDK methods that don't exist in
+`flagsmith-nodejs`. Flagsmith's analysis (experiment with these two arms): checks passed +180% (interval +136% to
++225%); "still serves the page when Flagsmith is down" +497% (+125% to +869%, chance to win 99.6%); input tokens
++2.8% (−8.9% to +14.4%), not a clear change. On the primary metric it gives no verdict, because today's page had no
+successes and it needs at least five per arm.
+
+This isn't a full fix: with every SDK tab kept, 17 of 50 runs still failed, against 4 of 52 when the page shows only
+the Node.js SDK.
 
 **The checklist itself** came out of earlier rounds with a shorter task and a Node-only cut of this page, each
 analysed by Flagsmith Experimentation. The final round compared this version with the first five-item checklist: it

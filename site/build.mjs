@@ -50,6 +50,8 @@ const checklist = readFileSync(at('pilot/docs/checklist_v3.md'), 'utf8').split('
 const sharedSilent = m.node_only.silent_kinds;
 const stamp = new Date(N.generated_at).toUTCString().replace(/ \d\d:\d\d:\d\d GMT/, '');
 const officialVerdict = N.flagsmith.official?.metrics?.agent_wired_correctly?.inference?.official_live_checklist;
+const officialChecks = N.flagsmith.official?.metrics?.agent_checks_passed?.inference?.official_live_checklist;
+const officialResilient = N.flagsmith.official?.metrics?.agent_resilient?.inference?.official_live_checklist;
 
 // ---------- the docs exhibit (excerpts of the page the agents read) ----------
 const exhibit = `
@@ -155,7 +157,7 @@ const ROUNDS = [
     ], decision: ['Shipped', `Wiring held, ${range(inf('v3', 'agent_wired_correctly', 'agent_ready_v3'))}; outage case ${range(inf('v3', 'agent_resilient', 'agent_ready_v3'))}. Shipped by changing the flag.`],
   },
   {
-    tab: "Flagsmith's prompt", date: '26 Nov', bands: [
+    tab: "Flagsmith's prompt", date: '26–27 Nov', bands: [
       ["Today's page", "Flagsmith's own coding-agent prompt", `${off.official_control.wired} of ${off.official_control.runs}`, `${off.official_control.resilient} of ${off.official_control.runs}`],
       ["Today's page with the checklist", 'Every SDK tab kept, as a docs change would leave it', `${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}`, `${off.official_live_checklist.resilient} of ${off.official_live_checklist.runs}`],
     ], decision: ['Proposed upstream', 'The checklist, added to today\'s page, goes to Flagsmith as a pull request.'],
@@ -380,7 +382,7 @@ ${NAV('story')}
         <div><dt>Model</dt><dd>gpt-5.4-mini</dd></div>
         <div><dt>Prompt</dt><dd>Flagsmith's, unchanged</dd></div>
         <div><dt>95% intervals</dt><dd>${ci(off.official_control.wired_ci95)} and ${ci(off.official_live_checklist.wired_ci95)}</dd></div>
-        <div><dt>Flagsmith's verdict</dt><dd>${officialVerdict ? `${range(officialVerdict)}, chance to win ${(officialVerdict.chance_to_win * 100).toFixed(1)}%` : 'Waiting for 50 runs per version'}</dd></div>
+        <div><dt>Flagsmith's verdict</dt><dd>${officialVerdict ? `${range(officialVerdict)}, chance to win ${(officialVerdict.chance_to_win * 100).toFixed(1)}%` : officialChecks ? `None on wiring: it needs 5 successes per version, and today's page had ${off.official_control.wired}. Checks passed ${range(officialChecks)}; still renders when Flagsmith is down ${pct(officialResilient.lift)}` : 'Waiting for 50 runs per version'}</dd></div>
       </dl>
     </div>
   </div>

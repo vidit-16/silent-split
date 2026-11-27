@@ -26,13 +26,15 @@ visitors, and what reached Flagsmith decided the outcome.
   of 50 to 7 of 54, and Flagsmith flagged it (−67.6%). Version two fixed the outage case but hurt wiring.
   Version three kept wiring (48 of 52) and every app survived the outage (52 of 52, +438.5%), so it
   shipped under a rule set before the round.
-- **Flagsmith's own coding-agent prompt** with today's page: 0 of 43 wired. With the checklist added and
-  every SDK tab kept: 20 of 25. Pre-registered in `pilot/official/PROTOCOL.md` before the first run.
+- **Flagsmith's own coding-agent prompt** with today's page: 0 of 64 wired. With the checklist added and
+  every SDK tab kept: 33 of 50. Flagsmith: checks passed +180.4% (+135.9% to +225.0%); no verdict on
+  wiring, because today's page never succeeded. Pre-registered in `pilot/official/PROTOCOL.md` before
+  the first run.
 - **A frontier model** (`gpt-6.2-sol`) wired 19 of 20 from today's page on its own, using about twice the
   input tokens. This is mostly a small-model problem.
 
 Every number on the site is generated from the run files and Flagsmith's API (`scripts/numbers.mjs`);
-the figures above are as of 26 Nov 2026. 583 graded runs in all, each one browsable in the run explorer.
+the figures above are as of 27 Nov 2026. 629 graded runs in all, each one browsable in the run explorer.
 
 ## How Flagsmith runs it
 

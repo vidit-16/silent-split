@@ -168,9 +168,12 @@ screenshots.)
 
 The hackathon page suggests pasting Flagsmith's setup prompt into a coding agent. We tested it,
 unchanged, with today's page and with the checklist added, every SDK tab kept. Registered before the
-first run. With today's page, 0 of 43 agents wired it [official.official_control.wired], and 19
-crashed [official.official_control.crashed]. With the checklist added, 20 of 25
-[official.official_live_checklist.wired]. {{Flagsmith's verdict once both reach 50}}
+first run. With today's page, 0 of 64 agents wired it [official.official_control.wired], and 25
+crashed [official.official_control.crashed]. With the checklist added, 33 of 50
+[official.official_live_checklist.wired].
+
+Flagsmith's verdict: none on wiring, because it needs 5 successes per version and today's page had
+none. Checks passed +180.4% (+135.9% to +225.0%); still renders when Flagsmith is down +497.3%.
 
 ## 10. Who this is for
 

@@ -31,11 +31,11 @@ iteration. Everything else supports it.
 2. [x] v3 round finished (26 Nov 05:45 IST): resilience +438.5%, wiring held, so v3 ships under the
    pre-set rule (`pilot/RESULTS.md`). [ ] Owner flips `docs_variant_v3` to `agent_ready_v3` on camera.
 3. [x] `live_checklist.md` uses the v3 checklist (committed before the round). Experiment 7 started
-   26 Nov ~05:50 IST, docs served by the docs server, 25 per arm. [x] Result: 0/43 vs 20/25 (`pilot/official/RESULTS.md`).
-   [ ] Extend to 50 per arm on 27 Nov after the 05:40 IST free-allowance reset (owner chose free over
+   26 Nov ~05:50 IST, docs served by the docs server, 25 per arm; extended to 50 per arm 27 Nov 05:45. [x] Result: 0/64 vs 33/50, Flagsmith: no verdict on wiring (control had 0 successes), checks passed +180.4% (`pilot/official/RESULTS.md`).
+   [x] Extend to 50 per arm on 27 Nov after the 05:40 IST free-allowance reset (owner chose free over
    paid credits; the remaining paid credits are kept as a reserve). Add Flagsmith's verdict to RESULTS.md.
 4. [x] Upstream PR drafted (`upstream/PR.md`, `upstream/run-an-experiment.mdx`: 25 lines inserted, passes
-   the repo's prettier check). [ ] Fill `{{official verdict}}` and `{{repo}}` (needs the repo public first),
+   the repo's prettier check). [x] Official verdict filled. [ ] Fill `{{repo}}` (needs the repo public first),
    owner reads it and says yes, then it is opened from the owner's account.
 5. [x] Grader per-visitor trace (validated on all five reference apps and three saved agent apps,
    same verdicts as before). [ ] Re-grade the showcase runs once they are drawn by the published rule.
@@ -77,7 +77,7 @@ Use of Flagsmith
 - [ ] Say plainly that Flagsmith withheld a verdict on the primary metric (control < 5 conversions).
 
 Impact
-- [x] Official-prompt round run and reported, pre-registration linked: 0/43 vs 20/25.
+- [x] Official-prompt round run and reported, pre-registration linked: 0/64 vs 33/50.
 - [ ] Upstream PR open early; any response shown.
 - [ ] Quick start works for someone else's version of the page (draft/approve/serve/run). The grader is
       task-specific: never claim it tests any docs.
