@@ -1,35 +1,42 @@
 # Silent Split
 
-![Silent Split: 1 of 50 wired correctly from today's docs, 54 of 54 with the checklist](site/assets/preview.png)
+![Silent Split: with Flagsmith's own prompt, 0 of 64 agents wired the test from today's page, 33 of 50 with the checklist](site/assets/preview.png)
 
 **We A/B tested the docs that teach A/B testing, using the product they document.**
 
 Coding agents given Flagsmith's experiment docs wire A/B tests that look fine and measure nothing.
-A six-item checklist fixes it for small models. Flagsmith Experimentation decides which docs each agent
-reads, gives the verdict, and the winner ships by changing a flag.
+A six-item checklist added to the page takes small models most of the way. Flagsmith Experimentation
+decides which docs each agent reads, gives the verdict, and the winner ships by changing a flag.
 
 Built for Toggle Wars (Flagsmith × WeMakeDevs, November 2026), Track 01: Test Something Real.
 
 ## What we found
 
 A small coding model (`gpt-5.4-mini` through Codex CLI) was asked to add a Flagsmith experiment to a
-small Express app, 50 times with today's Run an Experiment page. Each app was then run with 20 scripted
-visitors, and what reached Flagsmith decided the outcome.
+small Express app. Each app was then run with 20 scripted visitors, and what reached Flagsmith decided
+the outcome.
+
+- **Flagsmith's own coding-agent prompt** with today's Run an Experiment page: 0 of 64 wired. With the
+  checklist added and every SDK tab kept: 33 of 50. Flagsmith: checks passed +180.4% (+135.9% to
+  +225.0%); no verdict on wiring, because today's page never succeeded. Pre-registered in
+  `pilot/official/PROTOCOL.md` before the first run.
+
+The first experiment, with a shorter task of our own, 50 runs on today's page:
 
 - **Today's page: 1 of 50 wired correctly.** 29 apps looked fine and measured nothing: 17 gave every
   visitor one identity (a made-up name like the docs' `user_42`, or the IP address), 11 recorded no
   exposures, 1 made a new identity per request. 20 crashed or returned errors, 17 of them from copying
   the browser SDK into a Node server.
-- **Node.js only, plus the checklist: 54 of 54.** Flagsmith: checks passed +298.8% (+230.1% to +367.4%),
-  input tokens −25.0%.
+- **Node.js tab only: 2 of 70. Node.js only, plus the checklist's first five items: 54 of 54.**
+  Flagsmith: checks passed +298.8% (+230.1% to +367.4%), input tokens −25.0%.
 - **The fix broke something else.** Our guardrail, "still renders when Flagsmith is down", fell from 20
   of 50 to 7 of 54, and Flagsmith flagged it (−67.6%). Version two fixed the outage case but hurt wiring.
   Version three kept wiring (48 of 52) and every app survived the outage (52 of 52, +438.5%), so it
-  shipped under a rule set before the round.
-- **Flagsmith's own coding-agent prompt** with today's page: 0 of 64 wired. With the checklist added and
-  every SDK tab kept: 33 of 50. Flagsmith: checks passed +180.4% (+135.9% to +225.0%); no verdict on
-  wiring, because today's page never succeeded. Pre-registered in `pilot/official/PROTOCOL.md` before
-  the first run.
+  shipped under a rule set before the round: the experiment was completed in Flagsmith and the third
+  version rolled out to every reader.
+- **A fourth version** (adds the events URL for self-hosted Flagsmith) is registered as Flagsmith
+  experiment 11 against the checklist on the full page, with Flagsmith's prompt; it runs on 28 Nov under
+  the rule in `pilot/official/PROTOCOL_v4.md`.
 - **A frontier model** (`gpt-6.2-sol`) wired 19 of 20 from today's page on its own, using about twice the
   input tokens. This is mostly a small-model problem.
 
@@ -40,13 +47,13 @@ the figures above are as of 27 Nov 2026. 629 graded runs in all, each one browsa
 
 | Flagsmith feature | What it does here |
 |---|---|
-| Multivariate flag per round (`docs_variant`, `_v2`, `_v3`, `_prompt`) | Picks which docs version each agent run reads |
+| Multivariate flag per round (`docs_variant`, `_v2`, `_v3`, `_prompt`, `_official_live_v4`) | Picks which docs version each agent run reads |
 | Identities | Every agent run is an identity, so the split is Flagsmith's |
 | Docs server (`docs-server/`) | Asks Flagsmith for the run's identity and serves the matching page, as a docs site would |
 | Experiments with a hypothesis, primary metric and guardrails | One per round, set before its first run |
 | Events (exposures and outcomes) | Recorded per run after grading: wired correctly, checks passed (a mean), input tokens (lower is better), app broken, still renders when Flagsmith is down |
 | Bayesian results | The verdict for each round, including when it withholds one (fewer than 5 successes) |
-| Flag change | Ships the winning version |
+| Completing an experiment | Rolls the winning version out to everyone through the flag |
 | Two referee experiments | Flagsmith judging an agent's broken app and a fixed one through 200 visitors each (`pilot/referee/`) |
 
 ## The loop
@@ -99,7 +106,7 @@ Flagsmith's experiment page shows the verdict once each version has 50 runs.
 | `docs-server/` | The flag-driven docs server |
 | `scripts/loop.mjs` | Draft and approve the next docs version |
 | `scripts/numbers.mjs` | Every number on the site, from run files and Flagsmith's API |
-| `upstream/` | The checklist as a change to Flagsmith's docs, ready as a pull request |
+| `upstream/` | The checklist as a change to Flagsmith's docs, drafted as a pull request (not yet opened) |
 | `site/` | The site: the story page and the run explorer |
 
 ## Built and not built

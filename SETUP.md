@@ -13,7 +13,7 @@
 - `.env` holds the API URL, events URL, the Development server key, the environment key, the admin API key and the project id. It is gitignored.
 
 ## Smoke test
-A throwaway experiment (`smoke_test` flag, `smoke_converted` metric, experiment id 1) is running in Development.
+A throwaway experiment (`smoke_test` flag, `smoke_converted` metric, experiment id 1) ran in Development; it was completed on 27 Nov with control rolled out.
 - **400 simulated visitors** were bucketed. Every repeat visit got the same variant.
 - **Exposures and conversions were accepted** by the events endpoint.
 - **Results computed:**

@@ -328,7 +328,7 @@ p + p { margin-top: 0.9em; }
 @keyframes fade { from { opacity: 0; } }
 
 /* ---------- use it: a plain sentence, one action ---------- */
-.cta { padding-top: 24svh; padding-bottom: 20svh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+.cta { padding-top: var(--section); padding-bottom: var(--section); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
 .cta .say { grid-column: 1 / span 5; }
 .cta pre { grid-column: 7 / span 6; }
 .cta h2 { font-family: var(--font-text); font-size: 1.25rem; letter-spacing: 0; font-weight: 600; line-height: 1.3; }
