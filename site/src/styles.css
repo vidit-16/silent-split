@@ -27,7 +27,7 @@
 
   --margin: clamp(1.25rem, 2.8vw, 2.5rem);
   --gutter: clamp(1rem, 2vw, 2rem);
-  --section: clamp(7rem, 13vw, 14rem);
+  --section: clamp(5rem, 9vw, 9rem);
   --radius: 0px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -211,8 +211,8 @@ p + p { margin-top: 0.9em; }
 /* ---------- the fix: comparison set as text ---------- */
 .compare h2 { margin-bottom: 48px; max-width: 14em; }
 .checklist { margin-bottom: 72px; }
-.checklist ol { padding-left: 1.4em; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 48px; }
-.checklist li { max-width: 60ch; padding-left: 4px; }
+.checklist ol { padding-left: 1.4em; columns: 2; column-gap: 64px; }
+.checklist li { max-width: 60ch; padding-left: 4px; margin-bottom: 18px; break-inside: avoid; }
 .checklist li::marker { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
 .checklist li strong { font-weight: 600; }
 .checklist .src { margin-top: 20px; color: var(--muted); }
@@ -283,9 +283,9 @@ p + p { margin-top: 0.9em; }
 .mosaic h2 { font-size: clamp(2.5rem, 4vw, 3.75rem); }
 .mosaic .lead { margin-top: 24px; grid-column: 1 / span 7; max-width: 46ch; }
 .mosaic .tiles { margin-top: 72px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.mosaic .shot { grid-column: 1 / span 8; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #fff; }
-.mosaic .shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.mosaic .shot .over { position: absolute; bottom: 0; right: 0; width: 340px; background: var(--paper); color: var(--paper-ink); padding: 20px; font-size: 16px; }
+.mosaic .shot { grid-column: 1 / span 8; }
+.mosaic .shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; background: #fff; }
+.mosaic .shot .over { margin-top: 14px; max-width: 62ch; font-size: 16px; line-height: 1.5; }
 .mosaic .side { grid-column: 9 / span 4; }
 .mosaic .tile { background: var(--accent); color: var(--accent-ink); padding: 28px; display: grid; align-content: start; }
 .mosaic .tile .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -370,7 +370,7 @@ p + p { margin-top: 0.9em; }
   .exhibit .notes { max-width: 720px; }
   .page { margin-top: 40px; }
   .mosaic .tile { padding: 20px; aspect-ratio: auto; }
-  .checklist ol { grid-template-columns: 1fr; }
+  .checklist ol { columns: 1; }
 }
 
 /* ---------- phone ---------- */
@@ -409,7 +409,7 @@ p + p { margin-top: 0.9em; }
   .page pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
   .page .credit { padding-inline: 20px; }
 
-  .checklist ol { grid-template-columns: 1fr; }
+  .checklist ol { columns: 1; }
   .ctable { display: block; }
   .ctable .feat { display: none; }
   .ctable > div { min-height: 0; padding: 6px 0; }
@@ -444,8 +444,7 @@ p + p { margin-top: 0.9em; }
 
   .trio, .also { grid-template-columns: 1fr; gap: 32px; margin-top: 32px; }
   .mosaic .tiles { display: block; margin-top: 32px; }
-  .mosaic .shot { aspect-ratio: 4 / 3; }
-  .mosaic .shot .over { position: static; width: auto; }
+  .mosaic .shot img { aspect-ratio: 4 / 3; }
   .mosaic .side { margin-top: 16px; }
 
   .qa .pane { display: none; }

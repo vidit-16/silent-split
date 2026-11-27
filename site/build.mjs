@@ -193,7 +193,7 @@ const refLead = Math.round(Math.max(...Object.values(N.referee.fixed.results.res
 // Three pictures from Flagsmith: the sharp crops (scripts make them from fresh screenshots) when present, else the older shots.
 const shot = (fresh, old) => (existsSync(at(`site/assets/flagsmith/${fresh}`)) ? `/assets/flagsmith/${fresh}` : `/assets/flagsmith/${old}`);
 const TRIO = [
-  [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Still renders with Flagsmith down: ${esc(range(inf('v3', 'agent_resilient', 'agent_ready_v3')))}, wiring held. Flagsmith suggested rolling it out; it now reads rolled out to everyone.`],
+  [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Still renders with Flagsmith down: ${esc(range(inf('v3', 'agent_resilient', 'agent_ready_v3')))}, wiring held. Flagsmith suggested rolling it out; it now reads rolled out to everyone.`, existsSync(at('site/assets/flagsmith/winner-phone.png')) ? '/assets/flagsmith/winner-phone.png' : null],
   [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run.`],
   [shot('rollout-crop.png', 'flag.jpg'), 'The third version rolled out in Flagsmith', `<strong>Shipped by the flag.</strong> On 27 Nov we completed the experiment and rolled the third version out to every reader.`],
 ];
@@ -381,7 +381,7 @@ ${NAV('story')}
   <h2 id="h-fs" data-reveal>Flagsmith decides</h2>
   <p class="lead" data-reveal style="--i:1">Every round is a Flagsmith experiment, with its hypothesis, primary metric and guardrails set before the first run. A flag picks the docs each agent reads; Flagsmith's analysis says what ships.</p>
   <div class="trio">
-    ${TRIO.map(([src, alt, cap], i) => `<figure data-reveal style="--i:${i}"><div class="crop"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div><figcaption>${cap}</figcaption></figure>`).join('\n    ')}
+    ${TRIO.map(([src, alt, cap, phone], i) => `<figure data-reveal style="--i:${i}"><div class="crop"><picture>${phone ? `<source media="(max-width: 640px)" srcset="${phone}">` : ''}<img src="${src}" alt="${esc(alt)}" loading="lazy"></picture></div><figcaption>${cap}</figcaption></figure>`).join('\n    ')}
   </div>
   <ul class="also">
     ${ALSO.map(([t, p]) => `<li><strong>${esc(t)}</strong> ${esc(p)}</li>`).join('\n    ')}
