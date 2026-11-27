@@ -13,7 +13,7 @@ Once an experiment is running, Flagsmith serves the variations automatically thr
 
 ## Wiring checklist (read this first)
 
-Experiment results are only valid if every item below holds. None of these mistakes throw an error. They silently corrupt the results.
+Experiment results are only valid if every item below holds. Most of these mistakes don't throw an error. They silently corrupt the results.
 
 1. **One stable identifier per visitor, and check that it really is stable.** Exposures and conversions are joined per identifier. For anonymous visitors, generate an ID once (for example `crypto.randomUUID()`), store it in a cookie, and reuse it on every later request. Never create a new ID per request, and never hard-code an ID such as `'user_42'` from the examples below. Web frameworks often do not parse cookies for you, and a missing parser silently creates a new ID on every request. So before you finish, verify it: request the page twice, sending back the cookie from the first response, and confirm the same identifier is used both times.
 2. **Record the exposure where the variation is shown.** Call `getExperimentFlag(flagName, identifier)` in the request that renders the variation. It returns a flag object: show `flag.value`, the variation's content, not `flag.variant` (the variation's key) or the object itself.

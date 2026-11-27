@@ -91,6 +91,10 @@ and never shows using it.
   `import { FlagsmithClient } from ...` crashed at startup. All 33 wired runs imported `{ Flagsmith }`.
   `official-mwy8caub-018--official_live_checklist`, `official-mwy8caub-040--official_live_checklist`.
 
+**Corrected by hand: the line above the checklist.** v3 said "None of these mistakes throw an error".
+Item 4's mistake does: a default import fails at startup, as it did in the two runs above. It now says
+"Most of these mistakes don't throw an error".
+
 **Checked against the SDK** (`@flagsmith/nodejs` 9.5.0, the fixture's version): the events URL
 defaults as above when `eventProcessorConfig.eventsApiUrl` is missing; `trackEvent` reads only
 `opts.identifier`, so anything else sends the event with no identifier; the package exports `Flagsmith`
