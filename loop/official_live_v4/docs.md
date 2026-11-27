@@ -21,7 +21,7 @@ Experiment results are only valid if every item below holds. None of these mista
 4. **Create the client once, at startup, with `enableEvents: true`.** Don't create a client per request. Import it as `import { Flagsmith } from '@flagsmith/nodejs'`; there is no default export.
 5. **Send buffered events before the process exits.** Events are sent in batches every 10 seconds. Call `await flagsmith.close()` on shutdown (for example in your `SIGTERM` handler), or events still in the buffer are dropped.
 6. **Keep serving the page when Flagsmith is unreachable.** Create the client with `requestTimeoutSeconds: 3` and a `defaultFlagHandler` that returns the control value (for example `() => new DefaultFlag('your-control-value', true)`, imported from `@flagsmith/nodejs`), and wrap flag calls in `try`/`catch` so an outage falls back to the default instead of failing or hanging the request.
-7. **If you run Flagsmith yourself, pass its events URL as `eventProcessorConfig: { eventsApiUrl }`.** The client ignores options it doesn't know, such as `eventsUrl` or `analyticsUrl`, and sends events to Flagsmith's default host instead. Nothing throws, and nothing reaches your instance.
+7. **If you run Flagsmith yourself, pass its events URL as `eventProcessorConfig: { eventsApiUrl }`.** The client doesn't read the events URL under any other name, such as `eventsUrl` or `analyticsUrl`, and sends events to Flagsmith's default host instead. Nothing throws, and nothing reaches your instance.
 
 ## Instrument your application
 

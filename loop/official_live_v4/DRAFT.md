@@ -94,7 +94,8 @@ and never shows using it.
 **Checked against the SDK** (`@flagsmith/nodejs` 9.5.0, the fixture's version): the events URL
 defaults as above when `eventProcessorConfig.eventsApiUrl` is missing; `trackEvent` reads only
 `opts.identifier`, so anything else sends the event with no identifier; the package exports `Flagsmith`
-by name and has no default export.
+by name and has no default export. `analyticsUrl` belongs to the SDK's flag-analytics processor; the
+client's own options don't include it, so it is ignored there too.
 
 **Not addressed:** one run counted as crashed made one identity too many
 (21 identities for 20 visitors); one run's report said it had not edited anything when it had.
