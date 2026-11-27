@@ -30,7 +30,7 @@ const CHECK = {
 };
 
 const params = new URLSearchParams(location.search);
-const state = { round: params.has('round') ? params.get('round') : (params.size || location.hash ? '' : 'main'), q: params.get('q') ?? '', docs: params.get('docs') ?? '', outcome: params.get('outcome') ?? '', model: params.get('model') ?? '', shown: PAGE };
+const state = { round: params.has('round') ? params.get('round') : '', q: params.get('q') ?? '', docs: params.get('docs') ?? '', outcome: params.get('outcome') ?? '', model: params.get('model') ?? '', shown: PAGE };
 let runs = [];
 
 const data = await fetch('/data/runs.json').then((r) => r.json());
@@ -125,4 +125,6 @@ async function detail() {
 }
 
 render();
+// On a wide screen, open the first run so the detail pane is never empty.
+if (!location.hash && matchMedia('(min-width: 1001px)').matches) { const tr = $('#ex-rows tr[data-id]'); if (tr) { history.replaceState(null, '', `${location.search}#${tr.dataset.id}`); render(); } }
 detail();

@@ -187,14 +187,17 @@ const refCount = (side) => {
 };
 const refBroken = refCount('broken'), refFixed = refCount('fixed');
 const refLead = Math.round(Math.max(...Object.values(N.referee.fixed.results.results.payload.metrics[0].inference).map((i) => Math.max(i.chance_to_win, 1 - i.chance_to_win))) * 100);
-const INDEX = [
-  ['A flag picks the docs', 'Each round has a flag with one variation per docs version. Each agent run is an identity, and Flagsmith assigns it a version.', 'flag', 'The docs_variant flags in Flagsmith'],
-  ['Every round is an experiment', 'Each with its hypothesis, primary metric and guardrails, set in Flagsmith before its first run.', 'experiments', 'The experiments in Flagsmith'],
-  ['It holds back when it should', `Today's page wired ${m.control.wired} in ${m.control.runs}. Flagsmith gave no verdict on wiring: it waits for at least 5 successes in each version.`, 'results', "Flagsmith's analysis of the main experiment"],
-  ['A guardrail, tested head on', `The checklist broke the outage case, so the next round made it the primary metric: ${range(inf('v2', 'agent_resilient', 'agent_ready_v2'))}.`, 'guardrail', 'Flagsmith on the second version'],
-  ['The winner, confirmed', `The third version: ${range(inf('v3', 'agent_resilient', 'agent_ready_v3'))} with wiring held. Flagsmith suggested rolling it out. On 27 Nov we completed the experiment and rolled the third version out to every reader.`, 'winner', 'Flagsmith confirming the third version'],
-  ['The referee: a broken app', `We also let Flagsmith judge apps the agents built. Through a broken one it counted ${refBroken.people} people and ${refBroken.signups || 'no'} sign-ups, and could compute nothing.`, 'broken-overview', 'Flagsmith on the broken app'],
-  ['The referee: a fixed app', `Through a fixed one: ${refFixed.people} people, ${refFixed.signups} sign-ups. Control led with a ${refLead}% chance to be best, short of a confirmed winner. Right, since scripted visitors have no preference.`, 'fixed-overview', 'Flagsmith on the fixed app'],
+// Three pictures from Flagsmith: the sharp crops (scripts make them from fresh screenshots) when present, else the older shots.
+const shot = (fresh, old) => (existsSync(at(`site/assets/flagsmith/${fresh}`)) ? `/assets/flagsmith/${fresh}` : `/assets/flagsmith/${old}`);
+const TRIO = [
+  [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run.`],
+  [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Still renders with Flagsmith down: ${esc(range(inf('v3', 'agent_resilient', 'agent_ready_v3')))}, wiring held. Flagsmith suggested rolling it out.`],
+  [shot('rollout-crop.png', 'flag.jpg'), 'The third version rolled out in Flagsmith', `<strong>Shipped by the flag.</strong> On 27 Nov we completed the experiment and rolled the third version out to every reader.`],
+];
+const ALSO = [
+  ['It holds back.', `Today's page wired ${m.control.wired} in ${m.control.runs}, so Flagsmith gave no verdict on wiring: it waits for at least 5 successes in each version.`],
+  ['A guardrail, tested head on.', `The checklist broke the outage case, so the second round made it the primary metric: ${range(inf('v2', 'agent_resilient', 'agent_ready_v2'))}.`],
+  ['The referee.', `We also let Flagsmith judge two apps the agents built. A broken one gave it ${refBroken.people} people and ${refBroken.signups || 'no'} sign-ups, and it computed nothing. A fixed one gave ${refFixed.people} people and ${refFixed.signups} sign-ups; control led at ${refLead}%, short of a confirmed winner. Right, since scripted visitors have no preference.`],
 ];
 const pic = (name) => (existsSync(at(`site/assets/flagsmith/${name}.jpg`)) ? `/assets/flagsmith/${name}.jpg` : existsSync(at(`pilot/referee/screens/${name}.jpg`)) ? `/assets/flagsmith/${name}.jpg` : null);
 
@@ -203,7 +206,6 @@ const QA = [
   ['Were the rules set before the runs?', "Yes. Each round's hypothesis, metrics and guardrails were set in Flagsmith before its first run, and Flagsmith's own timestamps show it.", 'None was edited afterwards. The round with Flagsmith\'s prompt was also committed to the repository before it ran.'],
   ['Did you pick the dramatic runs?', 'No. The runs on this page were drawn by a published rule, with the seed in the repository.', `Seed: "${esc(show.seed)}". Every run, picked or not, is in the run explorer.`],
   ['Does the setup itself make a difference?', `An A/A test came first: two identical copies of an earlier checklist wired ${N.aa.agent_ready.wired} of ${N.aa.agent_ready.runs} and ${N.aa.agent_ready_b.wired} of ${N.aa.agent_ready_b.runs}.`, 'No difference where none exists.'],
-  ['What did you not test?', 'One task, one app, Node.js only. One small model and one frontier model, through one agent, Codex CLI.', 'The agents had no internet. Visitors are scripted. Gemini CLI was set up, but every run hit its free quota and none counted. No open-weights model: no GPU here, and free hosted tiers are far smaller than one agent run.'],
   ['Where do the numbers come from?', `Every number here is generated from the run files and Flagsmith's API, as of ${stamp}.`, `${num('total_graded_runs')} graded runs. Runs cut short by usage limits never counted and never reached Flagsmith.`],
 ];
 
@@ -372,19 +374,15 @@ ${NAV('story')}
   <div class="loopnote"><p>Flagsmith runs each round. The failed runs show what went wrong, and that becomes the next version, which a person approves. Now a command drafts it: it groups the failed runs and proposes items from a fixed library, with the agents' own code as evidence. It calls no model, and nothing changes until a person approves. On Flagsmith's own prompt with today's page, it drafted five items from ${officialDraftRuns} runs, three of them ones we had written by hand. On the third version's failures it did worse: its three items were already in the checklist in other words, and it had nothing for the biggest failure, an events URL passed under a name the SDK ignores, which only matters for self-hosted Flagsmith. We read the code, added that item by hand and marked it so. That is the fourth version.</p></div>
 </section>
 
-<section class="section index" id="flagsmith" aria-labelledby="h-fs">
-  <div class="stage2">
-    <div class="side">
-      <h2 id="h-fs">Flagsmith decides</h2>
-      <ol>
-        ${INDEX.map(([t, p, img, alt], i) => `<li class="${i === 0 ? 'on' : ''}" data-i="${i}"><span>${esc(t)}</span><p>${esc(p)}</p>${pic(img) ? `<img class="phone-only" src="${pic(img)}" alt="${esc(alt)}" loading="lazy" width="1600" height="1000">` : ''}</li>`).join('\n        ')}
-      </ol>
-    </div>
-    <div class="pics">
-      ${INDEX.map(([t, p, img, alt], i) => pic(img) ? `<figure class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${pic(img)}" alt="${esc(alt)}" width="1600" height="1000"${i ? ' loading="lazy"' : ''}><figcaption>${esc(alt)}</figcaption></figure>` : '').join('\n      ')}
-    </div>
+<section class="section wrap fs" id="flagsmith" aria-labelledby="h-fs">
+  <h2 id="h-fs" data-reveal>Flagsmith decides</h2>
+  <p class="lead" data-reveal style="--i:1">Every round is a Flagsmith experiment, with its hypothesis, primary metric and guardrails set before the first run. A flag picks the docs each agent reads; Flagsmith's analysis says what ships.</p>
+  <div class="trio">
+    ${TRIO.map(([src, alt, cap], i) => `<figure data-reveal style="--i:${i}"><div class="crop"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div><figcaption>${cap}</figcaption></figure>`).join('\n    ')}
   </div>
-  <div class="spacer" style="--n:${INDEX.length}" aria-hidden="true"></div>
+  <ul class="also">
+    ${ALSO.map(([t, p]) => `<li><strong>${esc(t)}</strong> ${esc(p)}</li>`).join('\n    ')}
+  </ul>
 </section>
 
 <section class="section wrap mosaic" aria-labelledby="h-official">
@@ -412,6 +410,18 @@ ${NAV('story')}
       </dl>
     </div>
   </div>
+</section>
+
+<section class="section wrap limits" aria-labelledby="h-limits">
+  <h2 id="h-limits" data-reveal>What this doesn't prove</h2>
+  <ul data-reveal style="--i:1">
+    <li><strong>That other apps or languages fail the same way.</strong> One task, one small Express app, Node.js only.</li>
+    <li><strong>That every agent struggles.</strong> One small model and one frontier model, through one agent, Codex CLI. The frontier model mostly managed without the checklist.</li>
+    <li><strong>That "wired correctly" is the only bar.</strong> It is our grader's strict one: 20 scripted visitors, each its own identity, each exposure recorded, each sign-up joined to its visitor.</li>
+    <li><strong>That the checklist is general.</strong> It was written from failures on this app and grader. The round with Flagsmith's own prompt tests it with a different prompt and the full page, but still on the same app.</li>
+    <li><strong>That self-hosted problems are everyone's.</strong> The agents had no internet and a self-hosted Flagsmith; the events-URL failure only happens there.</li>
+    <li><strong>Anything about the button.</strong> Scripted visitors have no preference, so no conversion result says which label is better.</li>
+  </ul>
 </section>
 
 <section class="section wrap" aria-labelledby="h-qa">
@@ -444,13 +454,10 @@ node pilot/run.mjs --flag docs_variant_my_version --docs-server http://localhost
 </section>
 </main>
 
-<footer class="footer">
-  <div class="tile t1"><p>We A/B tested the docs that teach A/B testing, using the product they document.</p><span class="small muted">Flagsmith docs excerpts © Flagsmith, BSD-3-Clause. Numbers as of ${stamp}.</span></div>
-  <div class="tile t2"><ul><li><a href="#idea">The experiment</a></li><li><a href="#ship">Would you ship it?</a></li><li><a href="#fix">The checklist</a></li><li><a href="/runs/">Every run</a></li></ul></div>
-  <div class="tile t3"><span class="small muted">Built for</span><span>Toggle Wars, Flagsmith × WeMakeDevs, November 2026</span></div>
-  <div class="tile t4"><span class="small muted">Code and every run</span><a href="https://github.com/" data-repo="root">On GitHub</a></div>
-  <div class="tile big" aria-hidden="true"><span>Silent Split</span></div>
-  <a class="tile go" href="/runs/">Read every run<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 52 52 12M22 12h30v30" fill="none" stroke="currentColor" stroke-width="4"/></svg></a>
+<footer class="footer wrap">
+  <p><strong>Silent Split.</strong> We A/B tested the docs that teach A/B testing, using the product they document. Built for Toggle Wars, Flagsmith × WeMakeDevs, November 2026.</p>
+  <ul><li><a href="#idea">The experiment</a></li><li><a href="#ship">Would you ship it?</a></li><li><a href="#fix">The checklist</a></li><li><a href="/runs/">Every run</a></li><li><a href="https://github.com/" data-repo="root">Code on GitHub</a></li></ul>
+  <p class="small muted">Flagsmith docs excerpts © Flagsmith, BSD-3-Clause. Numbers as of ${stamp}.</p>
 </footer>
 <script type="application/json" id="data">${JSON.stringify({ lanes, game, heroRuns: { broken: heroBroken.runId, fixed: heroFixed.runId } }).replace(/</g, '\\u003c')}</script>
 <script type="module" src="/story.js"></script>

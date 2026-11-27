@@ -129,29 +129,6 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
   });
 }
 
-// ---------- Flagsmith: the index follows the scroll, the picture wipes in ----------
-{
-  const sec = $('.index');
-  const items = $$('.index li');
-  const figs = $$('.index .pics figure');
-  let cur = 0;
-  const set = (i) => {
-    if (i === cur) return;
-    cur = i;
-    items.forEach((li, j) => li.classList.toggle('on', j === i));
-    figs.forEach((f) => { const j = Number(f.dataset.i); f.classList.toggle('on', j === i); f.classList.toggle('past', j < i); });
-  };
-  const onScroll = () => {
-    const r = sec.getBoundingClientRect();
-    const span = sec.offsetHeight - innerHeight;
-    if (span <= 0) return;
-    const p = Math.min(0.999, Math.max(0, -r.top / span));
-    set(Math.floor(p * items.length));
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  items.forEach((li, i) => li.addEventListener('click', () => { const span = sec.offsetHeight - innerHeight; scrollTo({ top: sec.offsetTop + (span * (i + 0.5)) / items.length, behavior: reduce ? 'auto' : 'smooth' }); }));
-}
-
 // ---------- fair questions ----------
 {
   const qs = $$('.qa [data-q][role="tab"]');
