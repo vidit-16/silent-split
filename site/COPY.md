@@ -43,7 +43,7 @@ today's page on its own [frontier.reference.control], using about twice the inpu
 
 We ran it with the product the docs are for. Flagsmith decided which version of its Run an Experiment
 page each agent read. The agent added an experiment to a small Express app. Then we ran that app with
-20 scripted visitors and sent what happened back to Flagsmith as the result. 500 runs, every one graded
+20 scripted visitors and sent what happened back to Flagsmith as the result. 629 runs, every one graded
 by running the code [total_graded_runs].
 
 Diagram (one picture, three layers): Flagsmith picks the docs → the agent writes the code → 20 scripted

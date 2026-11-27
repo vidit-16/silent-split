@@ -465,7 +465,7 @@ node pilot/run.mjs --flag docs_variant_my_version --docs-server http://localhost
 </html>
 `;
 
-// ---------- link preview (rendered to site/assets/preview.png by scripts/preview-shot.mjs) ----------
+// ---------- link preview (rendered to site/assets/preview.png by a 1200x630 screenshot of /preview.html) ----------
 const preview = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -474,8 +474,8 @@ const preview = `<!doctype html><html><head><meta charset="utf-8">
 .pv .lanes{position:absolute;left:64px;right:64px;bottom:56px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
 .pv .lanes b{display:block;font-size:22px;font-weight:600;margin-bottom:12px}.pv .lanes .tally,.pv .lanes .verdict,.pv .lanes .rows{display:none}
 .pv .big{position:absolute;right:64px;top:56px;font-family:var(--font-display);font-size:96px;letter-spacing:-.05em;color:var(--accent);line-height:.9}</style>
-</head><body class="pv"><h1>Silent Split</h1><p>We A/B tested Flagsmith's experiment docs on coding agents, with Flagsmith.</p>
-<div class="big nums">${m.control.wired}/${m.control.runs} → ${m.agent_ready.wired}/${m.agent_ready.runs}</div>
+</head><body class="pv"><h1>Silent Split</h1><p>Flagsmith's own agent prompt, today's docs page, then the same page with a six-item checklist.</p>
+<div class="big nums">${off.official_control.wired}/${off.official_control.runs} → ${off.official_live_checklist.wired}/${off.official_live_checklist.runs}</div>
 <div class="lanes"><div><b>Today's page: one identity for everyone</b><div class="lane">__BROKEN__</div></div><div><b>With the checklist: one per visitor</b><div class="lane">__FIXED__</div></div></div>
 <script type="module">import { laneHTML } from '/lane.js'; const L=${JSON.stringify(lanes)}; for (const k of ['broken','fixed']) document.body.innerHTML=document.body.innerHTML.replace('__'+k.toUpperCase()+'__', laneHTML(L[k],{rows:false}));</script>
 </body></html>`;
