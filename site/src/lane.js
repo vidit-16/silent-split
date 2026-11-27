@@ -48,7 +48,7 @@ export function laneHTML(lane, { rows = true, waiting = false } = {}) {
     <dl class="tally">
       <div><dt>Identities</dt><dd class="nums${s.identities !== n ? ' bad' : ''}" data-count="${s.identities}">${waiting ? 0 : s.identities}</dd></div>
       <div><dt>Visitors exposed</dt><dd class="nums${s.exposures !== n ? ' bad' : ''}" data-count="${s.exposures}">${waiting ? 0 : s.exposures}</dd></div>
-      <div><dt>Sign-ups joined</dt><dd class="nums${s.attributed !== s.converted ? ' bad' : ''}" data-count="${s.attributed}">${waiting ? 0 : `${s.attributed} of ${s.converted}`}</dd></div>
+      <div><dt>Sign-ups joined</dt><dd class="nums${s.attributed !== s.converted || s.identities !== n ? ' bad' : ''}" data-count="${s.attributed}">${waiting ? 0 : `${s.attributed} of ${s.converted}`}</dd></div>
     </dl>
     <p class="verdict ${s.ok ? 'good' : 'bad'}">${verdictText(lane, s)}</p>
     ${table}
