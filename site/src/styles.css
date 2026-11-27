@@ -163,14 +163,14 @@ p + p { margin-top: 0.9em; }
 .term + .term, .lane + .term { margin-top: 18px; }
 
 /* ---------- would you ship it: input half, output half ---------- */
-.split { display: grid; grid-template-columns: 1fr 1fr; min-height: 90svh; position: relative; }
-.split .left { background: #05070c; padding: 12vh var(--margin) 140px calc(100% / 12 * 1 + var(--margin)); }
-.split .right { background: var(--paper); color: var(--paper-ink); padding: 12vh var(--margin) 140px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; min-height: 90svh; position: relative; --split-h: clamp(2.5rem, 5vw, 5rem); --split-top: calc(56px + var(--split-h) + 56px); }
+.split .left { background: #05070c; padding: var(--split-top) var(--margin) 96px calc(100% / 12 * 1 + var(--margin)); }
+.split .right { background: var(--paper); color: var(--paper-ink); padding: var(--split-top) var(--margin) 96px; }
 .split .report { font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3rem); line-height: 1.5; max-width: 36ch; white-space: pre-wrap; }
 .split .report code { font-size: 0.85em; color: var(--accent); }
 .split .meta { color: var(--muted); font-size: var(--step-small); margin-bottom: 18px; }
 .split .right .meta { color: var(--paper-muted); }
-.split h2 { position: absolute; bottom: 32px; font-size: clamp(2.5rem, 5vw, 5rem); line-height: 1; }
+.split h2 { position: absolute; top: 56px; font-size: var(--split-h); line-height: 1; }
 .split h2 .a { position: absolute; right: calc(50% + 24px); bottom: 0; white-space: nowrap; color: var(--ink); }
 .split h2 .b { position: absolute; left: calc(50% + 24px); bottom: 0; white-space: nowrap; color: var(--paper-ink); }
 .split h2 { left: 0; right: 0; height: 1em; }
@@ -401,6 +401,7 @@ p + p { margin-top: 0.9em; }
   .split { grid-template-columns: 1fr; }
   .split .left, .split .right { padding: 48px var(--margin) 96px; min-height: 62svh; }
   .split h2 { position: static; height: auto; font-size: 11vw; order: -1; padding: 0 var(--margin) 28px; }
+  .split { --split-top: 48px; }
   .split h2 .a, .split h2 .b { position: static; display: inline; color: var(--ink); }
 
   .exhibit .notes, .page { grid-column: auto; }

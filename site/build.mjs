@@ -9,6 +9,9 @@ const at = (p) => `${root}${p}`;
 const N = JSON.parse(readFileSync(at('site/data/numbers.json'), 'utf8'));
 const show = JSON.parse(readFileSync(at('pilot/showcase/index.json'), 'utf8'));
 const OUT = at('site/dist');
+// The public repo, filled in when it is published (e.g. https://github.com/<user>/<repo>). Until then the links say so.
+const REPO = (process.env.SITE_REPO ?? '').replace(/\/$/, '');
+const gh = (path = '') => (REPO ? `${REPO}${path ? `/blob/main/${path}` : ''}` : '#repo-not-public-yet');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const get = (path) => path.split('.').reduce((o, k) => o?.[k], N);
@@ -218,7 +221,7 @@ ${NAV('story')}
   <div class="hero-grid">
   <div class="hero-copy">
   <p class="intro" data-rise style="--i:1">We pasted Flagsmith's own coding-agent prompt, unchanged, into a small coding model and pointed it at today's Run an Experiment page, ${off.official_control.runs} times. ${runsLink({ round: 'official', docs: "Today's page" }, 'Not one app')} measured its test correctly: one identity per visitor, every exposure and sign-up recorded. With a six-item checklist added to the same page, every SDK tab kept: ${runsLink({ round: 'official', docs: "Today's page with the checklist" }, `${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}`)}.</p>
-  <p class="second" data-rise style="--i:2">On a page with only the Node.js tab, the same checklist took it from ${runsLink({ round: 'main', docs: "Today's page" }, `${m.control.wired} of ${m.control.runs}`)} to ${runsLink({ round: 'main', docs: 'The checklist' }, `${m.agent_ready.wired} of ${m.agent_ready.runs}`)}.</p>
+  <p class="second" data-rise style="--i:2">In the first experiment, today's page wired ${runsLink({ round: 'main', docs: "Today's page" }, `${m.control.wired} of ${m.control.runs}`)}. Cut to the Node.js tab alone, it wired ${runsLink({ round: 'main', docs: 'Node.js tab only' }, `${m.node_only.wired} of ${m.node_only.runs}`)}. The Node.js-only page with the checklist's first five items: ${runsLink({ round: 'main', docs: 'The checklist' }, `${m.agent_ready.wired} of ${m.agent_ready.runs}`)}.</p>
   <div class="actions" data-rise style="--i:3"><a class="button" href="#ship">Would you ship it?</a><a class="link" href="/runs/">See all ${num('total_graded_runs')} runs</a></div>
   <p class="caveat" data-rise style="--i:4">Mostly a small-model problem: a frontier model, gpt-6.2-sol, wired ${fr.control.wired} of ${fr.control.runs} from today's page alone, using about twice the input tokens. The small one, gpt-5.4-mini, is the kind teams run in CI.</p>
   </div>
@@ -358,7 +361,7 @@ ${NAV('story')}
 <section class="section wrap agenda" aria-labelledby="h-loop">
   <div class="top">
     <h2 id="h-loop" data-reveal><span>Failures write</span> the next version</h2>
-    <a class="button quiet" href="https://github.com/" data-repo="loop">The loop command</a>
+    <a class="button quiet" href="${gh('scripts/loop.mjs')}">The loop command</a>
   </div>
   <div class="body">
     <div class="tabs" role="tablist" aria-label="Rounds">
@@ -440,7 +443,7 @@ ${NAV('story')}
   <div class="say">
   <h2 id="h-use">Test your own version of the page</h2>
   <p>Let the loop draft the next version from a round's failed runs, or write your own. Approving it creates the Flagsmith experiment; the same agents, app and grader then run against it, and Flagsmith gives the verdict.</p>
-  <div class="actions"><a class="button" href="https://github.com/" data-repo="quickstart">Read the quick start</a><a class="link" href="https://github.com/Flagsmith/flagsmith/pulls" data-pr>The checklist, as a pull request to Flagsmith's docs</a></div>
+  <div class="actions"><a class="button" href="${gh('README.md')}#quick-start-test-your-own-version-of-the-page">Read the quick start</a><a class="link" href="${gh('upstream/PR.md')}">The checklist, drafted as a pull request to Flagsmith's docs</a></div>
   </div>
 <pre data-ui aria-label="Quick start"><span class="muted"># draft the next version from what failed (then edit loop/my_version/docs.md as you like)</span>
 node scripts/loop.mjs draft --tag official --arm official_control --name my_version
@@ -456,7 +459,7 @@ node pilot/run.mjs --flag docs_variant_my_version --docs-server http://localhost
 
 <footer class="footer wrap">
   <p><strong>Silent Split.</strong> We A/B tested the docs that teach A/B testing, using the product they document. Built for Toggle Wars, Flagsmith × WeMakeDevs, November 2026.</p>
-  <ul><li><a href="#idea">The experiment</a></li><li><a href="#ship">Would you ship it?</a></li><li><a href="#fix">The checklist</a></li><li><a href="/runs/">Every run</a></li><li><a href="https://github.com/" data-repo="root">Code on GitHub</a></li></ul>
+  <ul><li><a href="#idea">The experiment</a></li><li><a href="#ship">Would you ship it?</a></li><li><a href="#fix">The checklist</a></li><li><a href="/runs/">Every run</a></li><li><a href="${gh()}">Code on GitHub</a></li></ul>
   <p class="small muted">Flagsmith docs excerpts © Flagsmith, BSD-3-Clause. Numbers as of ${stamp}.</p>
 </footer>
 <script type="application/json" id="data">${JSON.stringify({ lanes, game, heroRuns: { broken: heroBroken.runId, fixed: heroFixed.runId } }).replace(/</g, '\\u003c')}</script>
