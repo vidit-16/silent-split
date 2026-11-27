@@ -167,7 +167,7 @@ async function approve() {
   const flag = `docs_variant_${name}`;
   const config = {
     flag, control: state.from.arm, root: '../../pilot/docs', port: 4100,
-    pages: { 'experimentation.md': { [state.from.arm]: `${state.from.arm}.md`, [name]: `${name}.md` } },
+    pages: { 'experimentation.md': { [state.from.arm]: state.from.docs.split('/').pop(), [name]: `${name}.md` } },
   };
   writeFileSync(`docs-server/experiments/${name}.json`, JSON.stringify(config, null, 2) + '\n');
   const exp = await createExperiment(flag, state.from.arm, name);
