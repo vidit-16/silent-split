@@ -49,6 +49,8 @@ From the webinar: a deployed app earns extra points (not required). You're also 
 - FAQ, Track 01: "Focus on the experiment. One well-designed A/B test with a clear hypothesis and results you can explain counts for more than an app that uses lots of Flagsmith features. The app only needs to be real enough to run the test on."
 - FAQ, Track 01: simulated users and traffic are fine. The track tip also says to share the app widely enough that both versions get real traffic before Sunday.
 - Track 01 judging list: one experiment done well beats many features; a clear hypothesis; versions behind a flag; a metric from real events; results you can explain.
+
+**Re-checked 28 Nov, early morning.** Scorecard and Track 01 list unchanged. Rule 5 now reads: "You can enter more than one track, and your project is judged in each track you enter." That settles the earlier conflict (the webinar still said only one prize per project). Rule 8 unchanged: public repo, README with setup steps and how Flagsmith is used, short demo video. The Day 2 email adds: the README should *start* with the setup steps and the Flagsmith explanation.
 - Resources add "How Flagsmith tests its own sign-up page".
 
 ## 4. Rules (all 12, condensed)
