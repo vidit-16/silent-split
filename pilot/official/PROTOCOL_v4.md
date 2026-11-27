@@ -80,7 +80,7 @@ not counted and never reach Flagsmith, as in every round.
 ## Amendment 1 (27 Nov 2026, before the draft was approved and before any counted run): budget
 
 The free daily allowance did not cover the 27 Nov extension: it was billed to API credits, $0.98 for 46
-runs ($0.021 a run). `gpt-5.4-mini` is not offered through a Codex ChatGPT login, so this round also uses
+runs ($0.021 a run). `gpt-5.4-mini` is not in the model list of the owner's Codex ChatGPT login (Plus), so this round also uses
 the API key, paid from the remaining credits ($2.68), with a hard cap of `--max-runs 115` (about $2.45).
 The target stays 50 valid runs per arm. If the cap is reached first, the round stops there and is
 reported as the "Sample size" section says: raw rates with Wilson intervals, no ship decision. Nothing
