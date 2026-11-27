@@ -69,7 +69,7 @@ longer without saying anything new.
 **Added by hand: item 7, the events URL (6 of 50 runs).** The library has no fix for this. Every run
 with no exposures passed `FLAGSMITH_EVENTS_URL` under an option the Node.js SDK doesn't read
 (`eventsUrl` in 4, `analyticsUrl`, `environmentUrls.events`), so events went to Flagsmith's default
-host. All 33 wired runs used `eventProcessorConfig: { eventsApiUrl }`, which the page shows only as a
+host (`https://events.api.flagsmith.com/` in `@flagsmith/nodejs` 9.5.0), which the sandbox can't reach. All 33 wired runs used `eventProcessorConfig: { eventsApiUrl }`, which the page shows only as a
 commented-out line. This matters only when Flagsmith is self-hosted.
 
 - `official-mwy8caub-027--official_live_checklist`: `eventsUrl: FLAGSMITH_EVENTS_URL,`
@@ -80,15 +80,21 @@ commented-out line. This matters only when Flagsmith is self-hosted.
 so weaker evidence. The page's Node.js example stops at `const flag = await flagsmith.getExperimentFlag(...)`
 and never shows using it.
 
-- Item 2, use `flag.value` (2 runs): one rendered `flag?.variant`, one rendered the flag object
-  itself, so every visitor saw one label. All 32 wired runs that read the flag used `.value`.
-  `official-mwwsz36m-000`, `official-mwwsz36m-058`.
+- Item 2, use `flag.value` (2 runs): one rendered `flag?.variant`, which in this SDK is the
+  variation's key, not its content; one rendered the flag object itself. Neither showed visitors the
+  variations' labels. All 32 wired runs that read the flag used `.value`.
+  `official-mwwsz36m-000--official_live_checklist`, `official-mwwsz36m-058--official_live_checklist`.
 - Item 3, the key is `identifier` (2 runs): `trackEvent('signup_clicked', visitorId)` and
   `trackEvent('signup_clicked', { identity })` sent sign-ups with no visitor.
-  `official-mwy8caub-022`, `official-mwy8caub-023`.
+  `official-mwy8caub-022--official_live_checklist`, `official-mwy8caub-023--official_live_checklist`.
 - Item 4, the import is a named export (2 runs): `import Flagsmith from ...` and
   `import { FlagsmithClient } from ...` crashed at startup. All 33 wired runs imported `{ Flagsmith }`.
-  `official-mwy8caub-018`, `official-mwy8caub-040`.
+  `official-mwy8caub-018--official_live_checklist`, `official-mwy8caub-040--official_live_checklist`.
+
+**Checked against the SDK** (`@flagsmith/nodejs` 9.5.0, the fixture's version): the events URL
+defaults as above when `eventProcessorConfig.eventsApiUrl` is missing; `trackEvent` reads only
+`opts.identifier`, so anything else sends the event with no identifier; the package exports `Flagsmith`
+by name and has no default export.
 
 **Not addressed:** one run counted as crashed made one identity too many
 (21 identities for 20 visitors); one run's report said it had not edited anything when it had.
