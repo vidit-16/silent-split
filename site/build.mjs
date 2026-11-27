@@ -190,8 +190,8 @@ const refLead = Math.round(Math.max(...Object.values(N.referee.fixed.results.res
 // Three pictures from Flagsmith: the sharp crops (scripts make them from fresh screenshots) when present, else the older shots.
 const shot = (fresh, old) => (existsSync(at(`site/assets/flagsmith/${fresh}`)) ? `/assets/flagsmith/${fresh}` : `/assets/flagsmith/${old}`);
 const TRIO = [
+  [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Still renders with Flagsmith down: ${esc(range(inf('v3', 'agent_resilient', 'agent_ready_v3')))}, wiring held. Flagsmith suggested rolling it out; it now reads rolled out to everyone.`],
   [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run.`],
-  [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Still renders with Flagsmith down: ${esc(range(inf('v3', 'agent_resilient', 'agent_ready_v3')))}, wiring held. Flagsmith suggested rolling it out.`],
   [shot('rollout-crop.png', 'flag.jpg'), 'The third version rolled out in Flagsmith', `<strong>Shipped by the flag.</strong> On 27 Nov we completed the experiment and rolled the third version out to every reader.`],
 ];
 const ALSO = [
