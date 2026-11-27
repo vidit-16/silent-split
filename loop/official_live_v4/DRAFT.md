@@ -14,6 +14,9 @@ Wired correctly: 33 of 50. Status: **awaiting approval**. Nothing changes until 
 | new_identity_per_request | 4 of 50 | One identifier per visitor, checked |
 | crash:other | 4 of 50 | none: read these runs by hand |
 
+(Note added by hand: rows count runs out of all 50, so a run can be in more than one row, and a wired
+run that broke when Flagsmith was down is counted too.)
+
 ## Proposed additions to the checklist
 
 ### The page still works when Flagsmith is down
@@ -37,6 +40,9 @@ Evidence: 8 of 50 runs. Examples:
 **Record the exposure where the visitor sees the variation.** Read the flag with `getExperimentFlag(...)` (or call `trackExposureEvent`) in the code that renders it, with events enabled, so Flagsmith knows who saw which version.
 
 Evidence: 6 of 50 runs. Examples:
+
+(Note added by hand: the loop found no line to quote here. The code these 6 runs share is under
+"Added by hand: item 7" below.)
 
 
 ### One identifier per visitor, checked
