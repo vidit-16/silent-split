@@ -254,6 +254,9 @@ if (args.regrade) {
   // --min-per-arm N: keep running (Flagsmith still assigns every run) until each docs version
   // has at least N valid runs, counting runs already recorded for this tag.
   const minPerArm = args['min-per-arm'] ? Number(args['min-per-arm']) : null;
+  // --max-runs N: a hard budget. Never start more than N agent runs in this invocation, even if
+  // --min-per-arm is not yet met (runs already started still finish).
+  const maxRuns = args['max-runs'] ? Number(args['max-runs']) : null;
   const armCounts = {};
   if (minPerArm && existsSync(resultsFile)) {
     for (const line of readFileSync(resultsFile, 'utf8').split('\n').filter(Boolean)) {
@@ -273,6 +276,7 @@ if (args.regrade) {
     while (!satisfied()) {
       await waitIfPaused();
       if (satisfied()) break;
+      if (maxRuns && attempt >= maxRuns) { console.log(`Stopping: --max-runs ${maxRuns} reached.`); break; }
       const i = attempt++;
       flight++;
       const identity = `${tag}-${batch}-${String(i).padStart(3, '0')}`;
