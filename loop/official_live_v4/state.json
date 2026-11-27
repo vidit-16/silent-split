@@ -5,11 +5,14 @@
     "arm": "official_live_checklist",
     "docs": "pilot/docs/live_checklist.md"
   },
-  "status": "awaiting approval",
+  "status": "approved",
   "proposed": [],
   "hand_edits": [
     "dropped the three library proposals (already items 1, 2, 6)",
     "added item 7: events URL as eventProcessorConfig.eventsApiUrl",
     "tightened items 2, 3, 4: flag.value, { identifier }, named import"
-  ]
+  ],
+  "approved_at": "2026-11-27T15:21:02.735Z",
+  "flag": "docs_variant_official_live_v4",
+  "experiment": 11
 }

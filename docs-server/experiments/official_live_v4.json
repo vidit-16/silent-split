@@ -1,0 +1,12 @@
+{
+  "flag": "docs_variant_official_live_v4",
+  "control": "official_live_checklist",
+  "root": "../../pilot/docs",
+  "port": 4100,
+  "pages": {
+    "experimentation.md": {
+      "official_live_checklist": "live_checklist.md",
+      "official_live_v4": "official_live_v4.md"
+    }
+  }
+}
