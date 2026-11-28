@@ -11,6 +11,8 @@ const show = JSON.parse(readFileSync(at('pilot/showcase/index.json'), 'utf8'));
 const OUT = at('site/dist');
 // The public repo, filled in when it is published (e.g. https://github.com/<user>/<repo>). Until then the links say so.
 const REPO = (process.env.SITE_REPO ?? '').replace(/\/$/, '');
+// PR_URL: the opened pull request to Flagsmith's docs, once it exists.
+const PR_URL = process.env.PR_URL ?? '';
 const gh = (path = '') => (REPO ? `${REPO}${path ? `/blob/main/${path}` : ''}` : '#repo-not-public-yet');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -21,6 +23,7 @@ const pct = (x, d = 1) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(d)
 const ci = ([a, b]) => `${(a * 100).toFixed(1)}–${(b * 100).toFixed(1)}%`;
 const inf = (exp, metric, arm) => { const i = num(`flagsmith.${exp}.metrics.${metric}.inference.${arm}`); return i; };
 const range = (i) => `${pct(i.lift)} (${pct(i.ci_low)} to ${pct(i.ci_high)})`;
+const meanOf = (key, arm) => { const v = N.flagsmith[key].metrics.agent_checks_passed.variants[arm === 'official_control' || arm === 'control' ? 'control' : arm]; return (v.sum / v.n).toFixed(2); };
 const runsLink = (q, text) => `<a class="link" href="/runs/?${new URLSearchParams(q)}">${text}</a>`;
 const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
@@ -152,7 +155,7 @@ const ROUNDS = [
       ["Today's page", 'The control', `${m.control.wired} of ${m.control.runs}`, `${m.control.resilient} of ${m.control.runs}`],
       ['Node.js tab only', 'The other SDK tabs removed', `${m.node_only.wired} of ${m.node_only.runs}`, `${m.node_only.resilient} of ${m.node_only.runs}`],
       ['The checklist', 'Node.js only, plus five checks', `${m.agent_ready.wired} of ${m.agent_ready.runs}`, `${m.agent_ready.resilient} of ${m.agent_ready.runs}`],
-    ], decision: ['Not shipped', `A guardrail tripped: still renders when Flagsmith is down, ${range(inf('main', 'agent_resilient', 'agent_ready'))}.`],
+    ], decision: ['Not shipped', `A guardrail tripped: still renders when Flagsmith is down, ${m.control.resilient} of ${m.control.runs} → ${m.agent_ready.resilient} of ${m.agent_ready.runs}, ${range(inf('main', 'agent_resilient', 'agent_ready'))}.`],
   },
   {
     tab: 'Second version', date: '25 Nov', bands: [
@@ -164,7 +167,7 @@ const ROUNDS = [
     tab: 'Third version', date: '26 Nov', bands: [
       ['The checklist', 'Run again as the control', `${v3.agent_ready.wired} of ${v3.agent_ready.runs}`, `${v3.agent_ready.resilient} of ${v3.agent_ready.runs}`],
       ['Third version', 'Adds a self-check: load the page twice, same identifier', `${v3.agent_ready_v3.wired} of ${v3.agent_ready_v3.runs}`, `${v3.agent_ready_v3.resilient} of ${v3.agent_ready_v3.runs}`],
-    ], decision: ['Shipped', `Wiring held, ${range(inf('v3', 'agent_wired_correctly', 'agent_ready_v3'))}; outage case ${range(inf('v3', 'agent_resilient', 'agent_ready_v3'))}. On 27 Nov the experiment was completed in Flagsmith and the third version rolled out to every reader.`],
+    ], decision: ['Shipped', `Wiring held, ${range(inf('v3', 'agent_wired_correctly', 'agent_ready_v3'))}; outage case ${N.v3.agent_ready.resilient} of ${N.v3.agent_ready.runs} → ${N.v3.agent_ready_v3.resilient} of ${N.v3.agent_ready_v3.runs}, ${range(inf('v3', 'agent_resilient', 'agent_ready_v3'))}. On 27 Nov the experiment was completed in Flagsmith and the third version rolled out to every reader.`],
   },
   {
     tab: "Flagsmith's prompt", date: '26–27 Nov', bands: [
@@ -184,7 +187,7 @@ const ROUNDS = [
 ];
 
 // The rule registered in pilot/official/PROTOCOL_v4.md, applied to Flagsmith's numbers: ship only if wiring's
-// chance to win is at least 95% and no guardrail's interval lies wholly on the wrong side of zero (or, where
+// chance to be best is at least 95% and no guardrail's interval lies wholly on the wrong side of zero (or, where
 // Flagsmith gives no inference, the fourth version's raw rate is worse).
 // Flagsmith's interval for wiring against zero, and how the failures moved: the way the judges asked for v4.
 function v4Strip() {
@@ -201,7 +204,7 @@ function v4Strip() {
               <i class="dot" style="left:${x(w.lift)}"></i>
               <span class="end" style="left:${x(w.ci_low)}">${pct(w.ci_low)}</span><span class="end" style="left:${x(w.ci_high)}">${pct(w.ci_high)}</span>
             </div>
-            <span class="lab">Chance to win ${(w.chance_to_win * 100).toFixed(1)}%. Needed 95%, set before the run. At 51 runs a version, wiring would have had to rise about 25 points, from 67% to over 90%, to clear it reliably.</span></div>
+            <span class="lab">Chance to be best ${(w.chance_to_win * 100).toFixed(1)}%. Needed 95%, set before the run. At 51 runs a version, wiring would have had to rise about 25 points, from 67% to over 90%, to clear it reliably.</span></div>
           <div class="swap"><span class="lab">Where the failures went</span>
             <p><span>Events never reached Flagsmith</span><b>${k('official_live_checklist', 'no_exposures')} → ${k('official_live_v4', 'no_exposures')}</b></p>
             <p><span>Wrong visitor identity</span><b>${ids('official_live_checklist')} → ${ids('official_live_v4')}</b></p>
@@ -210,7 +213,7 @@ function v4Strip() {
 }
 
 function v4Decision() {
-  const rule = 'The fourth version replaces the third only if Flagsmith gives wiring a chance to win of at least 95% and no guardrail gets worse.';
+  const rule = 'The fourth version replaces the third only if Flagsmith gives wiring a chance to be best of at least 95% and no guardrail gets worse.';
   const f = N.flagsmith.official_v4;
   if (!N.official_v4 || !f?.metrics) return ['Registered before it runs', `Flagsmith experiment ${v4.experiment}. ${rule} Reported either way.`];
   const arm = 'official_live_v4', ctl = 'control';
@@ -222,7 +225,7 @@ function v4Decision() {
   });
   const w = g('agent_wired_correctly').inference?.[arm];
   const ship = w && w.chance_to_win >= 0.95 && breached.length === 0;
-  const why = w ? `wiring ${range(w)}, chance to win ${(w.chance_to_win * 100).toFixed(1)}%` : 'no verdict on wiring';
+  const why = w ? `wiring ${range(w)}, chance to be best ${(w.chance_to_win * 100).toFixed(1)}%` : 'no verdict on wiring';
   return ship
     ? ['Shipped', `Flagsmith experiment ${v4.experiment}: ${why}, no guardrail worse. It replaces the third version in the pull request.`]
     : ['Tested, not shipped', `Flagsmith experiment ${v4.experiment}: ${why}${breached.length ? `; guardrail worse: ${breached.map(([n]) => n).join(', ')}` : ', no guardrail worse'}. The rule, set before the run, needed 95%, so the pull request keeps the third version.`];
@@ -239,7 +242,7 @@ const refLead = Math.round(Math.max(...Object.values(N.referee.fixed.results.res
 const shot = (fresh, old) => (existsSync(at(`site/assets/flagsmith/${fresh}`)) ? `/assets/flagsmith/${fresh}` : `/assets/flagsmith/${old}`);
 const TRIO = [
   [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Flagsmith suggested rolling the third version out; it now reads rolled out to everyone.`, existsSync(at('site/assets/flagsmith/winner-phone.png')) ? '/assets/flagsmith/winner-phone.png' : null],
-  [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run; all seven now completed.`],
+  [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run.`],
   [shot('rollout-crop.png', 'flag.jpg'), 'The third version rolled out in Flagsmith', `<strong>Shipped by the flag.</strong> On 27 Nov we completed the experiment and rolled the third version out to every reader.`],
 ];
 const ALSO = [
@@ -248,12 +251,37 @@ const ALSO = [
 ];
 const pic = (name) => (existsSync(at(`site/assets/flagsmith/${name}.jpg`)) ? `/assets/flagsmith/${name}.jpg` : existsSync(at(`pilot/referee/screens/${name}.jpg`)) ? `/assets/flagsmith/${name}.jpg` : null);
 
+const R = N.reach;
+const rinf = (key, metric) => Object.values(N.flagsmith[key]?.metrics?.[metric]?.inference ?? {})[0] ?? null;
+const frac = (a, metric = 'wired') => `${a[metric]} of ${a.runs}`;
+const best = (i) => `${(i.chance_to_win * 100).toFixed(1)}%`;
+const reachCards = [
+  ['A Python app', `gpt-5.4-mini · Flask · Flagsmith experiment ${N.flagsmith.py.experiment}`,
+    [['Wired correctly', frac(R.py.official_control), frac(R.py.official_live_checklist_py2)],
+     ['Still works with Flagsmith down', frac(R.py.official_control, 'resilient'), frac(R.py.official_live_checklist_py2, 'resilient')],
+     ['App broken', frac(R.py.official_control, 'crashed'), frac(R.py.official_live_checklist_py2, 'crashed')]],
+    'No verdict: the run cap stopped today\'s page at 48',
+    `Flagsmith needs 50 a version. Shown as a description only: 95% intervals ${ci(R.py.official_control.wired_ci95)} and ${ci(R.py.official_live_checklist_py2.wired_ci95)}. The checklist was written for the Python SDK, and its wording was fixed once after a first attempt crashed every app.`],
+  ['A newer small model', `gpt-6-luna · Node.js · Flagsmith experiment ${N.flagsmith.luna.experiment}`,
+    [['Wired correctly', frac(R.luna.official_control), frac(R.luna.official_live_checklist)],
+     ['Still works with Flagsmith down', frac(R.luna.official_control, 'resilient'), frac(R.luna.official_live_checklist, 'resilient')],
+     ['App broken', frac(R.luna.official_control, 'crashed'), frac(R.luna.official_live_checklist, 'crashed')]],
+    'Doesn\'t carry over on wiring: it already wires',
+    `Wiring: chance to be best ${best(rinf('luna', 'agent_wired_correctly'))}, no significant change. Outage case: ${best(rinf('luna', 'agent_resilient'))}. The broken apps count against the checklist under our rule.`],
+  ['A third small model', `gpt-reserve · Node.js · Flagsmith experiment ${N.flagsmith.reserve.experiment}`,
+    [['Wired correctly', frac(R.reserve.official_control), frac(R.reserve.official_live_checklist)],
+     ['Still works with Flagsmith down', frac(R.reserve.official_control, 'resilient'), frac(R.reserve.official_live_checklist, 'resilient')],
+     ['App broken', frac(R.reserve.official_control, 'crashed'), frac(R.reserve.official_live_checklist, 'crashed')]],
+    'Doesn\'t carry over on wiring: under the 95% bar',
+    `Wiring: chance to be best ${best(rinf('reserve', 'agent_wired_correctly'))}. Outage case: ${best(rinf('reserve', 'agent_resilient'))}. Most of its failures were runs that stopped at a step our sandbox couldn't do, on both pages.`],
+];
+
 const QA = [
-  ['Is this just a small-model problem?', `Mostly, yes. A frontier model, gpt-6.2-sol, wired ${fr.control.wired} of ${fr.control.runs} from today's page on its own, using about twice the input tokens: ${k(fr.control.mean_input_tokens)} against ${k(m.agent_ready.mean_input_tokens)} a run.`, `Small models are what teams run in CI and automation, at a fraction of the cost. With the checklist, the small model wired ${off.official_live_checklist.wired} of ${off.official_live_checklist.runs} on the full page with Flagsmith's prompt, and ${m.agent_ready.wired} of ${m.agent_ready.runs} on the Node.js-only page.`],
+  ['Is this only one model?', `On wiring, mostly yes. gpt-5.4-mini almost never wired from today's page, in Node.js and Python. Two newer small models wired ${frac(R.luna.official_control)} and ${frac(R.reserve.official_control)} from it, and a frontier model ${fr.control.wired} of ${fr.control.runs} on our earlier, shorter task.`, `For the models that already wire, the checklist's gain is apps that keep working when Flagsmith is down: ${frac(R.luna.official_control, 'resilient')} → ${frac(R.luna.official_live_checklist, 'resilient')} and ${frac(R.reserve.official_control, 'resilient')} → ${frac(R.reserve.official_live_checklist, 'resilient')}.`],
   ['Were the rules set before the runs?', "Yes. Each round's hypothesis, metrics and guardrails were set in Flagsmith before its first run, and Flagsmith's own timestamps show it.", 'None was edited afterwards. The round with Flagsmith\'s prompt was also committed to the repository before it ran.'],
   ['Did you pick the dramatic runs?', 'No. The runs on this page were drawn by a published rule, with the seed in the repository.', `Seed: "${esc(show.seed)}". Every run, picked or not, is in the run explorer.`],
   ['Does the setup itself make a difference?', `An A/A test came first: two identical copies of an earlier checklist wired ${N.aa.agent_ready.wired} of ${N.aa.agent_ready.runs} and ${N.aa.agent_ready_b.wired} of ${N.aa.agent_ready_b.runs}.`, 'No difference where none exists.'],
-  ['Where do the numbers come from?', `Every number here is generated from the run files and Flagsmith's API, as of ${stamp}.`, `${num('total_graded_runs')} graded runs. Runs cut short by usage limits never counted and never reached Flagsmith.`],
+  ['Where do the numbers come from?', `Every number here is generated from the run files and Flagsmith's API, as of ${stamp}.`, `${num('total_graded_runs')} graded runs, ${N.stopped_first_attempts} of them from two first attempts that were stopped and are never used in a result. Runs cut short by usage limits never counted and never reached Flagsmith.`],
 ];
 
 const index = `${head('Silent Split', `We A/B tested Flagsmith's experiment docs on coding agents, using Flagsmith. With Flagsmith's own agent prompt and today's page, a small model wired ${off.official_control.wired} of ${off.official_control.runs} tests. With a six-item checklist added: ${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}.`, '<meta property="og:image" content="/assets/preview.png">')}
@@ -265,7 +293,7 @@ ${NAV('story')}
   <div class="hero-grid">
   <div class="hero-copy">
   <p class="intro" data-rise style="--i:1">We pasted Flagsmith's own coding-agent prompt, unchanged, into a small coding model and pointed it at today's Run an Experiment page, ${off.official_control.runs} times. ${runsLink({ round: 'official', docs: "Today's page" }, 'Not one app')} measured its test correctly: one identity per visitor, every exposure and sign-up recorded. With a six-item checklist added to the same page, every SDK tab kept: ${runsLink({ round: 'official', docs: "Today's page with the checklist" }, `${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}`)}.</p>
-  <p class="second" data-rise style="--i:2">Our first experiment, with a shorter task: ${runsLink({ round: 'main', docs: "Today's page" }, `${m.control.wired} of ${m.control.runs}`)} from today's page, ${runsLink({ round: 'main', docs: 'The checklist' }, `${m.agent_ready.wired} of ${m.agent_ready.runs}`)} with the checklist.</p>
+  <p class="second" data-rise style="--i:2">Our first experiment, with a shorter task: ${runsLink({ round: 'main', docs: "Today's page" }, `${m.control.wired} of ${m.control.runs}`)} from today's page, ${runsLink({ round: 'main', docs: 'Node.js tab only' }, `${m.node_only.wired} of ${m.node_only.runs}`)} from its Node.js part alone, ${runsLink({ round: 'main', docs: 'The checklist' }, `${m.agent_ready.wired} of ${m.agent_ready.runs}`)} with the first five checklist items added.</p>
   <div class="actions" data-rise style="--i:3"><a class="button" href="#ship">Would you ship it?</a><a class="link" href="/runs/">See all ${num('total_graded_runs')} runs</a></div>
   <p class="caveat" data-rise style="--i:4">Mostly a small-model problem: a frontier model, gpt-6.2-sol, wired ${fr.control.wired} of ${fr.control.runs} from today's page alone, using about twice the input tokens. The small one, gpt-5.4-mini, is the kind teams run in CI.</p>
   </div>
@@ -380,7 +408,7 @@ ${NAV('story')}
     ${ROWS.map(([name, f], r) => `<div class="name${r % 2 ? ' alt' : ''}" role="rowheader">${esc(name)}</div>${COLS.map(([n, a], i) => `<div class="${r % 2 ? 'alt' : ''}${i === 2 ? ' c3' : ''}" role="cell" data-col="${esc(n)}">${esc(f(a))}</div>`).join('')}`).join('\n    ')}
   </div>
   <div class="after">
-    <p>Flagsmith's verdict on the checklist against today's page: checks passed ${pct(inf('main', 'agent_checks_passed', 'agent_ready').lift)}, chance to win ${(inf('main', 'agent_checks_passed', 'agent_ready').chance_to_win * 100).toFixed(0)}%; input tokens ${pct(inf('main', 'agent_input_tokens', 'agent_ready').lift)}, not a clear change.</p>
+    <p>Flagsmith's verdict on the checklist against today's page: checks passed ${pct(inf('main', 'agent_checks_passed', 'agent_ready').lift)}, chance to be best ${(inf('main', 'agent_checks_passed', 'agent_ready').chance_to_win * 100).toFixed(0)}%; input tokens ${pct(inf('main', 'agent_input_tokens', 'agent_ready').lift)}, not a clear change.</p>
     <p class="muted">Flagsmith gave no verdict on "wired correctly" itself: it waits for at least 5 successes in each version, and today's page had ${m.control.wired}.</p>
   </div>
 </section>
@@ -454,17 +482,34 @@ ${NAV('story')}
         <div><dt>95% intervals</dt><dd>${ci(off.official_control.wired_ci95)} and ${ci(off.official_live_checklist.wired_ci95)}</dd></div>
         <div><dt>The split</dt><dd>${off.official_control.runs} and ${off.official_live_checklist.runs} from a 50/50 allocation: the round ran until both had 50</dd></div>
         <div><dt>Day to day</dt><dd>The checklist wired ${offDays.map((d) => `${d.wired} of ${d.runs} on ${d.day}`).join(' and ')}, same page and model</dd></div>
-        <div><dt>Flagsmith's verdict</dt><dd>${officialVerdict ? `${range(officialVerdict)}, chance to win ${(officialVerdict.chance_to_win * 100).toFixed(1)}%` : officialChecks ? `None on wiring, since today's page had ${off.official_control.wired}. Checks passed ${range(officialChecks)}; still renders when Flagsmith is down ${pct(officialResilient.lift)}` : 'Waiting for 50 runs per version'}</dd></div>
+        <div><dt>Flagsmith's verdict</dt><dd>${officialVerdict ? `${range(officialVerdict)}, chance to be best ${(officialVerdict.chance_to_win * 100).toFixed(1)}%` : officialChecks ? `None on wiring, since today's page had ${off.official_control.wired}. Checks passed ${range(officialChecks)} (mean ${meanOf('official', 'official_control')} → ${meanOf('official', 'official_live_checklist')} of 6); still renders when Flagsmith is down ${pct(officialResilient.lift)}` : 'Waiting for 50 runs per version'}</dd></div>
       </dl>
     </div>
   </div>
 </section>
 
+<section class="section wrap reach" id="reach" aria-labelledby="h-reach">
+  <h2 id="h-reach" data-reveal>Another language, two more models</h2>
+  <p class="lead" data-reveal style="--i:1">The same round again: Flagsmith's prompt, today's page against the page with the checklist, with one thing changed each time. Each is its own Flagsmith experiment, with its rule committed before it ran.</p>
+  <div class="reach-cards">
+    ${reachCards.map(([title, sub, rows, stamp, note], i) => `<article class="tile reach-card" data-reveal style="--i:${i + 2}">
+      <h3>${title}</h3>
+      <p class="meta">${sub}</p>
+      <table class="reach-table"><thead><tr><th></th><th>Today's page</th><th>With the checklist</th></tr></thead><tbody>
+        ${rows.map(([label, a, b]) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="stamp">${stamp}</p>
+      <p class="note">${note}</p>
+    </article>`).join('\n    ')}
+  </div>
+  <p class="foot" data-reveal>Two of these rounds were stopped once and re-run under an amendment committed first; the first attempts are in the <a class="link" href="/runs/?round=${encodeURIComponent('Python app, stopped first attempt')}">run explorer</a>. Write-up: <a class="link" href="${gh('pilot/official/RESULTS_reach.md')}">RESULTS_reach.md</a>.</p>
+</section>
+
 <section class="section wrap limits" aria-labelledby="h-limits">
   <h2 id="h-limits" data-reveal>What this doesn't prove</h2>
   <ul data-reveal style="--i:1">
-    <li><strong>That other apps or languages fail the same way.</strong> One task, one small Express app, Node.js only.</li>
-    <li><strong>That every agent struggles.</strong> One small model and one frontier model, through one agent, Codex CLI. The frontier model mostly managed without the checklist.</li>
+    <li><strong>That other apps fail the same way.</strong> One task, one small app in each of two languages, Node.js and Python.</li>
+    <li><strong>That every model struggles.</strong> Of four models tried with one agent, Codex CLI, one failed on wiring; two newer small models and a frontier model mostly managed without the checklist.</li>
     <li><strong>That "wired correctly" is the only bar.</strong> It is our grader's strict one: 20 scripted visitors, each its own identity, each exposure recorded, each sign-up joined to its visitor.</li>
     <li><strong>That the checklist is general.</strong> It was written from failures on this app and grader. The round with Flagsmith's own prompt tests it with a different prompt and the full page, but still on the same app.</li>
     <li><strong>That self-hosted problems are everyone's.</strong> The agents had no internet and a self-hosted Flagsmith; the events-URL failure only happens there.</li>
@@ -488,7 +533,7 @@ ${NAV('story')}
   <div class="say">
   <h2 id="h-use">Test your own version of the page</h2>
   <p>Let the loop draft the next version from a round's failed runs, or write your own. Approving it creates the Flagsmith experiment; the same agents, app and grader then run against it, and Flagsmith gives the verdict.</p>
-  <div class="actions"><a class="button" href="${gh('README.md')}#setup-test-your-own-version-of-the-page">Read the setup steps</a><a class="link" href="${gh('upstream/PR.md')}">The checklist, drafted as a pull request to Flagsmith's docs</a></div>
+  <div class="actions"><a class="button" href="${gh('README.md')}#setup-test-your-own-version-of-the-page">Read the setup steps</a>${PR_URL ? `<a class="link" href="${PR_URL}">The checklist, open as a pull request to Flagsmith's docs</a>` : `<a class="link" href="${gh('upstream/PR.md')}">The checklist, drafted as a pull request to Flagsmith's docs</a>`}</div>
   </div>
 <pre data-ui aria-label="Quick start"><span class="muted"># draft the next version from what failed (then edit loop/my_version/docs.md as you like)</span>
 node scripts/loop.mjs draft --tag official --arm official_control --name my_version

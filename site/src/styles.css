@@ -541,3 +541,19 @@ p + p { margin-top: 0.9em; }
   .ex-count { margin-left: 0; }
   .ex-detail .facts { grid-template-columns: 1fr 1fr; }
 }
+
+/* Another language, two more models */
+.reach .reach-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+.reach .reach-card { display: flex; flex-direction: column; gap: .6rem; }
+.reach .reach-card h3 { margin: 0; font-size: 1.35rem; }
+.reach .reach-card .meta { margin: 0; opacity: .75; font-size: .9rem; }
+.reach .reach-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.reach .reach-table th, .reach .reach-table td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid rgba(233, 237, 243, .12); vertical-align: top; }
+.reach .reach-table thead th { font-weight: 600; opacity: .7; font-size: .8rem; }
+.reach .reach-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reach .stamp { margin: .3rem 0 0; font-weight: 700; color: var(--accent, #a497f5); }
+.reach .note { margin: 0; font-size: .92rem; line-height: 1.5; }
+.reach .foot { margin-top: 1.5rem; }
+@media (max-width: 900px) { .reach .reach-cards { grid-template-columns: 1fr; } }
+.reach .reach-table tbody tr:first-child td { font-size: 1.35rem; font-weight: 700; }
+.reach .lead { margin-top: .75rem; }
