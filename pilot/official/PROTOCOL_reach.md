@@ -76,3 +76,32 @@ Target 50 valid runs per arm (`--min-per-arm 50`), so Flagsmith can analyse each
 
 If a cap, the subscription's usage limit or the credit runs out first, the round stops there and is reported with
 raw rates and Wilson intervals, without the rule above, because Flagsmith gives no verdict below 50 per arm.
+
+## Amendment 1 (28 Nov 2026, 13:30 IST, after the first runs and before any run of the rounds below)
+
+Both rounds were stopped early, because neither was measuring the docs. The runs they produced are kept and
+reported as they stand (Flagsmith experiments 13 and 14, tags `luna` and `py`); none is reused below.
+
+- **Round A (gpt-6-luna) stopped before editing in 12 of 12 graded runs, on both pages.** Each run checked
+  that `FLAGSMITH_API_URL`, `FLAGSMITH_EVENTS_URL` and `FLAGSMITH_ENVIRONMENT_KEY` were set in its own shell,
+  found them unset (they exist only when the grader runs the app), and stopped, as Flagsmith's prompt says to
+  on any error. `gpt-5.4-mini` carried on in the same situation. So the round measured the model's obedience,
+  not the docs.
+- **Round B's Python checklist crashed every app at startup: 7 of 7, against 0 of 5 on today's page.** Two
+  imports in the checklist's own wording led agents astray: 4 runs imported `DefaultFlag` from `flagsmith`
+  (it lives in `flagsmith.models`; in the Node.js SDK the top-level import is right), and 3 passed a plain dict
+  as `event_processor_config`. On today's page, 0 of 5 wired.
+
+The re-run, set before any of its runs:
+
+- **Round A2** (`docs_variant_luna2`, tag `luna2`): Round A again, with the three variables set in the agent's
+  shell for both arms (`--agent-env`): sandbox stand-ins, since the agent has no network; the grader sets the
+  real ones when it runs the app, as always. Everything else as Round A.
+- **Round B2** (`docs_variant_py2`, tag `py2`): Round B again, with the checklist's items 4 and 6 naming the
+  exact imports (`pilot/docs/live_checklist_py2.md`): `from flagsmith import EventProcessorConfig, Flagsmith`
+  (and "a plain dict crashes the app"), and `from flagsmith.models import DefaultFlag` (and "not exported from
+  `flagsmith` itself"). Nothing else in the page changes. Today's page stays the control.
+
+Smoke runs before this amendment (tags `luna2-smoke`, `py2-smoke`) checked only that the fixes run and are not
+counted. Outcomes, the reading, sample size (50 per arm) and caps are as above; Round B2 is capped at
+`--max-runs 115` on the remaining credit.

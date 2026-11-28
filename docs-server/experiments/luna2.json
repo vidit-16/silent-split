@@ -1,0 +1,12 @@
+{
+  "flag": "docs_variant_luna2",
+  "control": "official_control",
+  "root": "../../pilot/docs",
+  "port": 4103,
+  "pages": {
+    "experimentation.md": {
+      "official_control": "control.md",
+      "official_live_checklist": "live_checklist.md"
+    }
+  }
+}

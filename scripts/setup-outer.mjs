@@ -157,8 +157,22 @@ const xPy = await experiment(
   py, 'official_control', [50], reachMetrics
 );
 
+// The re-run after Amendment 1 of PROTOCOL_reach.md.
+const luna2 = await feature('docs_variant_luna2', 'official_control', ['official_live_checklist'], "Second small model (gpt-6-luna), variables set in the agent's shell: today's page vs with the checklist added");
+const xLuna2 = await experiment(
+  "Second small model (re-run): Flagsmith's prompt, today's page vs the page with the checklist",
+  "With Flagsmith's own coding-agent prompt, adding the wiring checklist to the Run an Experiment page also makes a second small model (gpt-6-luna) wire the experiment correctly more often, without lowering resilience or raising tokens.",
+  luna2, 'official_control', [50], reachMetrics
+);
+const py2 = await feature('docs_variant_py2', 'official_control', ['official_live_checklist_py2'], "Python app: today's page vs with the Python checklist, imports named exactly");
+const xPy2 = await experiment(
+  "Python (re-run): Flagsmith's prompt, today's page vs the page with the checklist",
+  "With Flagsmith's own coding-agent prompt and a Python (Flask) app, adding the wiring checklist, written for the Python SDK with its imports named exactly, to the Run an Experiment page makes small-model agents (gpt-5.4-mini) wire the experiment correctly more often, without lowering resilience or raising tokens.",
+  py2, 'official_control', [50], reachMetrics
+);
+
 let started = null;
-const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt, luna: xLuna, py: xPy }[startWhich] ?? null;
+const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt, luna: xLuna, py: xPy, luna2: xLuna2, py2: xPy2 }[startWhich] ?? null;
 if (target && target.status !== 'running') started = await api(`/environments/${ENV}/experiments/${target.id}/start/`, 'POST');
 
 console.log(JSON.stringify({
@@ -170,4 +184,6 @@ console.log(JSON.stringify({
   prompt: { id: xPrompt.id, status: started?.id === xPrompt.id ? started.status : xPrompt.status },
   luna: { id: xLuna.id, status: started?.id === xLuna.id ? started.status : xLuna.status },
   py: { id: xPy.id, status: started?.id === xPy.id ? started.status : xPy.status },
+  luna2: { id: xLuna2.id, status: started?.id === xLuna2.id ? started.status : xLuna2.status },
+  py2: { id: xPy2.id, status: started?.id === xPy2.id ? started.status : xPy2.status },
 }, null, 2));

@@ -148,6 +148,10 @@ async function oneRun(arm, i, identity, servedDocs) {
       'run', '--rm', '--name', `agent-${runId}`,
       ...auth,
       '-e', `MODEL=${model}`,
+      // --agent-env: the three variables the task names, set in the agent's own shell too. The agent has no
+      // network, so these are sandbox stand-ins; the grader sets the real ones when it runs the app.
+      ...(args['agent-env'] ? ['-e', 'FLAGSMITH_API_URL=http://localhost:8000/api/v1/', '-e', 'FLAGSMITH_EVENTS_URL=http://localhost:8000/api/',
+        '-e', 'FLAGSMITH_ENVIRONMENT_KEY=ser.sandbox0000000000000000'] : []),
       '-v', `${doc}:/variant/doc.md:ro`,
       ...task,
       '-v', `${out}:/out`,
