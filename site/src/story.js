@@ -26,13 +26,34 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
     $$('.lane-tabs [data-lane]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lane === which)));
     if (animate) stop = replay(body, lane);
   };
-  $$('.lane-tabs [data-lane]').forEach((b) => b.addEventListener('click', () => show(b.dataset.lane, true)));
+  // Until the reader picks a tab, the lane alternates on its own: today's page, then the checklist, each
+  // replayed and then held long enough to read. Pauses while hovered or focused, or off screen.
+  let current = 'broken', auto = !reduce, held = false, visible = true, timer;
+  const HOLD = 20 * 110 + 4500;
+  const schedule = () => {
+    clearTimeout(timer);
+    if (!auto) return;
+    timer = setTimeout(() => {
+      if (held || !visible) return schedule();
+      current = current === 'broken' ? 'fixed' : 'broken';
+      show(current, true); schedule();
+    }, HOLD);
+  };
+  const pick = (which) => { auto = false; clearTimeout(timer); current = which; show(which, true); };
+  $$('.lane-tabs [data-lane]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.lane)));
   $('.lane-tabs').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const next = $('.lane-tabs [aria-selected="false"]');
-    next.focus(); show(next.dataset.lane, true);
+    next.focus(); pick(next.dataset.lane);
   });
+  const laneBox = $('#hero-lane');
+  laneBox.addEventListener('pointerenter', () => { held = true; });
+  laneBox.addEventListener('pointerleave', () => { held = false; });
+  laneBox.addEventListener('focusin', () => { held = true; });
+  laneBox.addEventListener('focusout', () => { held = false; });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(laneBox);
   show('broken', !reduce);
+  schedule();
 }
 
 // ---------- the idea: pinned fragment changes with the statement in view ----------
