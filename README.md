@@ -34,9 +34,10 @@ The first experiment, with a shorter task of our own, 50 runs on today's page:
   Version three kept wiring (48 of 52) and every app survived the outage (52 of 52, +438.5%), so it
   shipped under a rule set before the round: the experiment was completed in Flagsmith and the third
   version rolled out to every reader.
-- **A fourth version** (adds the events URL for self-hosted Flagsmith) is registered as Flagsmith
-  experiment 11 against the checklist on the full page, with Flagsmith's prompt; it runs on 28 Nov under
-  the rule in `pilot/official/PROTOCOL_v4.md`.
+- **A fourth version** (adds the events URL for self-hosted Flagsmith), Flagsmith experiment 11, against
+  the checklist on the full page with Flagsmith's prompt, 28 Nov: 40 of 51 wired against 34 of 51. Flagsmith
+  gives it an 88.6% chance to win, under the 95% the rule in `pilot/official/PROTOCOL_v4.md` set before the
+  run, so it was tested, not shipped (`pilot/official/RESULTS_v4.md`).
 - **A frontier model** (`gpt-6.2-sol`) wired 19 of 20 from today's page on its own, using about twice the
   input tokens. This is mostly a small-model problem.
 
