@@ -18,6 +18,8 @@ with the docs' Prettier settings: print width 120, prose wrap always, single quo
 
 ## Changes
 
+Closes #ISSUE
+
 - Adds a six-item "Wiring checklist" before "Instrument your application", with no SDK code: one stable identifier per
   visitor, get the experiment flag for that identifier where the variation is shown, track conversions with the same
   identifier, one client created at startup with events enabled (and the events URL when self-hosting), close or flush
@@ -25,7 +27,7 @@ with the docs' Prettier settings: print width 120, prose wrap always, single quo
 - In "Initialise", the Node.js and Python examples get a request timeout and a default flag handler that returns the
   control value. The Node.js tab notes that the events URL is only read from `eventProcessorConfig.eventsApiUrl`; the
   Python tab notes that `event_processor_config` takes an `EventProcessorConfig` (not a `dict`) and that `DefaultFlag`
-  is imported from `flagsmith.models`.
+  is imported from `flagsmith.models`. The Node.js shutdown comment mentions a `SIGTERM` handler.
 - The other tabs and examples are unchanged.
 
 Why: I gave Flagsmith's "Set up an experiment with a coding agent" prompt, pointing at this page, to coding agents and
@@ -34,8 +36,8 @@ ran what they built.
 - With every model I tried, most apps built from today's page stopped serving when Flagsmith was unreachable. With the
   checklist, most kept serving.
 - One small model, `gpt-5.4-mini`, almost never wired the experiment correctly from today's page (0 of 64 in Node.js).
-  The apps ran and sent events, but the results meant nothing: 17 of the 39 that looked fine used the IP address as the
-  identity, 11 a fixed identifier, 3 a new identity per request. With the checklist, 33 of 50. Two newer small models
+  25 apps crashed or returned errors. The other 39 looked fine but measured nothing useful: 17 used the IP address as
+  the identity, 11 a fixed identifier, 3 a new identity per request, and 8 had other mistakes (5 recorded no exposures). With the checklist, 33 of 50. Two newer small models
   already wired correctly from today's page, and the checklist didn't change that.
 
 ## How did you test this code?
