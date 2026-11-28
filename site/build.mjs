@@ -488,7 +488,7 @@ ${NAV('story')}
   <div class="say">
   <h2 id="h-use">Test your own version of the page</h2>
   <p>Let the loop draft the next version from a round's failed runs, or write your own. Approving it creates the Flagsmith experiment; the same agents, app and grader then run against it, and Flagsmith gives the verdict.</p>
-  <div class="actions"><a class="button" href="${gh('README.md')}#quick-start-test-your-own-version-of-the-page">Read the quick start</a><a class="link" href="${gh('upstream/PR.md')}">The checklist, drafted as a pull request to Flagsmith's docs</a></div>
+  <div class="actions"><a class="button" href="${gh('README.md')}#setup-test-your-own-version-of-the-page">Read the setup steps</a><a class="link" href="${gh('upstream/PR.md')}">The checklist, drafted as a pull request to Flagsmith's docs</a></div>
   </div>
 <pre data-ui aria-label="Quick start"><span class="muted"># draft the next version from what failed (then edit loop/my_version/docs.md as you like)</span>
 node scripts/loop.mjs draft --tag official --arm official_control --name my_version
