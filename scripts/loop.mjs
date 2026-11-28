@@ -80,7 +80,7 @@ function draft() {
   const minShare = Number(args['min-share'] ?? 0.05);
   const byKind = {};
   for (const r of runs) for (const k of failureKinds(r)) (byKind[k] ??= []).push(r);
-  const docsFile = `pilot/docs/${arm.replace(/^official_/, '')}.md`;
+  const docsFile = [`pilot/docs/${arm.replace(/^official_/, '')}.md`, `pilot/docs/${arm}.md`].find((f) => existsSync(f)) ?? `pilot/docs/${arm}.md`;
   const docs = readFileSync(docsFile, 'utf8');
   const proposals = Object.entries(byKind)
     .filter(([k, rs]) => FIXES[k] && rs.length >= Math.max(2, Math.ceil(minShare * runs.length)))

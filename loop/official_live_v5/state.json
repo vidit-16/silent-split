@@ -1,0 +1,13 @@
+{
+  "name": "official_live_v5",
+  "from": {
+    "tag": "official_v4",
+    "arm": "official_live_v4",
+    "docs": "pilot/docs/official_live_v4.md"
+  },
+  "status": "awaiting approval",
+  "proposed": [
+    "breaks_when_flagsmith_down",
+    "new_identity_per_request"
+  ]
+}
