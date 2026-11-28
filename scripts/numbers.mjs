@@ -54,7 +54,9 @@ const main = load('main');
 const sum = (...tags) => tags.reduce((s, t) => s + load(t).length, 0);
 const out = {
   generated_at: new Date().toISOString(),
-  total_graded_runs: sum('pilot2', 'aa', 'main', 'v2', 'v3', 'official', 'official_v4', 'sol-check', 'sol'),
+  total_graded_runs: sum('pilot2', 'aa', 'main', 'v2', 'v3', 'official', 'official_v4', 'sol-check', 'sol', 'luna', 'py', 'luna2', 'py2', 'reserve'),
+  // Two first attempts stopped early under Amendment 1 of PROTOCOL_reach.md: graded and published, never read.
+  stopped_first_attempts: sum('luna', 'py'),
   model_small: 'gpt-5.4-mini', model_frontier: 'gpt-6.2-sol', agent: 'Codex CLI 0.172.0',
   pilot: byArm(load('pilot2')),
   aa: byArm(load('aa')),
@@ -63,8 +65,14 @@ const out = {
   v3: byArm(load('v3')),
   official: byArm(load('official')),
   official_v4: byArm(load('official_v4')),
+  // PROTOCOL_reach.md: Flagsmith's prompt on other models and on a Python app.
+  reach: {
+    luna: byArm(load('luna2')), py: byArm(load('py2')), reserve: byArm(load('reserve')),
+    stopped: { luna: byArm(load('luna')), py: byArm(load('py')) },
+  },
   frontier: { first_check: byArm(load('sol-check')), reference: byArm(load('sol')) },
-  flagsmith: { main: await verdict(4), v2: await verdict(5), v3: await verdict(6), official: await verdict(7), official_v4: await verdict(11) },
+  flagsmith: { main: await verdict(4), v2: await verdict(5), v3: await verdict(6), official: await verdict(7), official_v4: await verdict(11),
+    luna: await verdict(16), py: await verdict(17), reserve: await verdict(18), luna_stopped: await verdict(13), py_stopped: await verdict(14) },
   referee: existsSync('pilot/referee/flagsmith-broken.json') ? {
     broken: JSON.parse(readFileSync('pilot/referee/flagsmith-broken.json', 'utf8')),
     fixed: JSON.parse(readFileSync('pilot/referee/flagsmith-fixed.json', 'utf8')),

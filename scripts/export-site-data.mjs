@@ -14,6 +14,11 @@ const ROUNDS = [
   { tag: 'v3', name: 'Third version' },
   { tag: 'official', name: "Flagsmith's own prompt" },
   { tag: 'official_v4', name: "Flagsmith's prompt, fourth version" },
+  { tag: 'luna2', name: "Flagsmith's prompt, second small model" },
+  { tag: 'py2', name: "Flagsmith's prompt, Python app" },
+  { tag: 'reserve', name: "Flagsmith's prompt, third small model" },
+  { tag: 'luna', name: 'Second small model, stopped first attempt' },
+  { tag: 'py', name: 'Python app, stopped first attempt' },
   { tag: 'sol-check', name: 'Frontier model, first check' },
   { tag: 'sol', name: 'Frontier model, reference' },
 ];
@@ -25,6 +30,11 @@ const DOCS = {
   'v3:agent_ready': 'The checklist', 'v3:agent_ready_v3': 'Checklist, third version (shipped)',
   'official:official_control': "Today's page", 'official:official_live_checklist': "Today's page with the checklist",
   'official_v4:official_live_checklist': "Today's page with the checklist", 'official_v4:official_live_v4': 'Checklist, fourth version',
+  'luna2:official_control': "Today's page", 'luna2:official_live_checklist': "Today's page with the checklist",
+  'py2:official_control': "Today's page", 'py2:official_live_checklist_py2': "Today's page with the Python checklist",
+  'reserve:official_control': "Today's page", 'reserve:official_live_checklist': "Today's page with the checklist",
+  'luna:official_control': "Today's page", 'luna:official_live_checklist': "Today's page with the checklist",
+  'py:official_control': "Today's page", 'py:official_live_checklist_py': "Today's page with the Python checklist (first wording)",
   'sol-check:control': "Today's page", 'sol-check:agent_ready': 'The checklist',
   'sol:control': "Today's page", 'sol:agent_ready_v3': 'Checklist, third version (shipped)',
 };
