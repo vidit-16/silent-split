@@ -118,7 +118,11 @@ runs each on today's page only (tags `luna56-smoke`, `reserve-smoke`): `gpt-5.6-
   `TASK_official.md`; the Node.js app; the same two pages, `control.md` and `live_checklist.md`; the three variables
   set in the agent's shell, `--agent-env`), with the model changed to `gpt-reserve` through the ChatGPT login.
 - Outcomes, metrics, the reading (chance to be best ≥95% on wiring and no guardrail breached; the fallback when
-  today's page has fewer than 5 successes) and the 50-per-arm target are as above. Cap `--max-runs 130`. No API
-  credit is used. If the subscription's usage limit stops it before 50 per arm, it is reported as it stands, with
-  raw rates and Wilson intervals only.
+  today's page has fewer than 5 successes) and the 50-per-arm target are as above. Cap: 130 valid runs. No API
+  credit is used.
+- **Usage limits (changed at 17:15 IST, before any counted result was looked at):** if the subscription's usage
+  limit interrupts the round, it waits for the limit to reset and carries on until 50 per arm, re-launched with the
+  same tag if needed (the runner counts runs already recorded). Runs cut short by the limit are not counted and never
+  reach Flagsmith, as in every round. Only if 50 per arm isn't reached by 29 Nov 14:00 IST is it reported as it
+  stands, with raw rates and Wilson intervals only.
 - The smoke runs are never counted.
