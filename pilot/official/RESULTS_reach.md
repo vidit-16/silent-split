@@ -8,7 +8,7 @@ checklist. Numbers from `site/data/numbers.json` (generated from the run files a
 
 | Round | Model, app | Today's page wired | With the checklist | Reading under the protocol |
 |---|---|---|---|---|
-| B2, exp. 17 | `gpt-5.4-mini`, Python (Flask) | 3 of 48 (6%) | 39 of 62 (63%) | **No verdict**: the 115-run cap stopped today's page at 48, and a capped round is reported with raw rates only |
+| B2, exp. 17 | `gpt-5.4-mini`, Python (Flask) | 3 of 48 (6%) | 39 of 62 (63%) | **No verdict**: the 115-run cap was reached with today's page at 48, and a capped round is reported with raw rates only |
 | A2, exp. 16 | `gpt-6-luna`, Node.js | 45 of 51 (88%) | 59 of 71 (83%) | **Does not carry over** on wiring (chance to be best 20%) |
 | C, exp. 18 | `gpt-reserve`, Node.js | 33 of 50 (66%) | 41 of 55 (75%) | **Does not carry over** on wiring (chance to be best 81.2%, under 95%) |
 
@@ -32,7 +32,9 @@ be best on both models where it could judge.
 | Input tokens (mean) | 136,960 | 139,566 |
 
 Flagsmith returned no inference on any metric: it needs 50 per version, and the cap (115 runs, set for the $5 of API
-credit left) stopped today's page at 48, since its 50/50 assignment gave 62 and 48. With 3 successes, today's page
+credit left) was reached with today's page at 48: Flagsmith's 50/50 assignment gave 62 and 48, and 5 attempts
+counted toward the cap without running, because the docs server answered without a Flagsmith assignment (they never
+reached Flagsmith). With 3 successes, today's page
 would also have been under the 5 Flagsmith needs for a verdict on wiring. By the protocol, then: raw rates and Wilson
 intervals, 2–17% against 50–74%. Fisher's exact test gives p = 2.6×10⁻¹⁰, shown as a description, not a verdict.
 The round was not topped up: adding runs after seeing results is optional stopping, and the credit wasn't there.

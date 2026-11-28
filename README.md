@@ -6,8 +6,9 @@
 
 With Flagsmith's own coding-agent prompt and today's docs page, a small model (`gpt-5.4-mini`) wired 0 of
 64 A/B tests correctly: the apps looked fine and measured nothing. A six-item checklist added to the page
-took it to 33 of 50, and on a Python app from 3 of 48 to 39 of 62. Newer small models already wire from
-today's page; for them the checklist's gain is apps that keep working when Flagsmith is down. Flagsmith
+took it to 33 of 50, and on a Python app from 3 of 48 to 39 of 62. Two newer small models already wire
+from today's page; for them the checklist didn't help wiring and broke a few more apps, but it made apps
+keep working when Flagsmith is down (7 → 65 of 71, 13 → 46 of 55). Flagsmith
 Experimentation decides which docs each agent reads and gives the verdict, and the winner ships by
 completing the experiment.
 
@@ -76,7 +77,7 @@ with 20 scripted visitors, and what reached Flagsmith decided the outcome.
 | Flagsmith's prompt, Python (17) | `gpt-5.4-mini`, Flask | 3 of 48 | 39 of 62 | No verdict: the run cap stopped today's page at 48 |
 | Flagsmith's prompt (16) | `gpt-6-luna`, Node.js | 45 of 51 | 59 of 71 | Wiring: no significant change (20%). Still works with Flagsmith down: 7 → 65 (99.1%) |
 | Flagsmith's prompt (18) | `gpt-reserve`, Node.js | 33 of 50 | 41 of 55 | Wiring: 81.2%, under 95%. Still works with Flagsmith down: 13 → 46 (99.7%) |
-| First experiment (4) | `gpt-5.4-mini`, Node.js, shorter task | 1 of 50 | 54 of 54 | Node.js part alone: 2 of 70 |
+| First experiment (4) | `gpt-5.4-mini`, Node.js, shorter task | 1 of 50 | 54 of 54 (Node.js part only, plus five items) | Node.js part only, no checklist: 2 of 70 |
 
 Percentages are Flagsmith's chance to be best for the checklist.
 
@@ -85,7 +86,8 @@ Percentages are Flagsmith's chance to be best for the checklist.
   +225.0%); no verdict on wiring, because today's page never succeeded. Pre-registered in
   `pilot/official/PROTOCOL.md` before the first run.
 - **The same round on a Python app** (Flask, Python SDK, the checklist written for it): 3 of 48 against 39
-  of 62. Flagsmith gives no verdict: the 115-run cap stopped today's page at 48. Still works with Flagsmith
+  of 62. Flagsmith gives no verdict: the 115-run cap was reached with today's page at 48 (5 attempts were
+  served the docs without a Flagsmith assignment, never ran, but counted toward the cap). Still works with Flagsmith
   down: 3 → 51. The Python checklist's wording was fixed once, after a first attempt crashed every app on
   two imports (`pilot/official/PROTOCOL_reach.md`, Amendment 1).
 - **On two newer small models**, today's page already works: `gpt-6-luna` 45 of 51, `gpt-reserve` 33 of
@@ -162,7 +164,7 @@ person reads every proposal before anything reaches Flagsmith. See `loop/README.
 Built and used: the runner, grader, docs server, loop (draft, approve, start, ship, through the Flagsmith
 CLI), the model-assisted draft and its replay, a Python sandbox and grader, the site, the referee
 experiments, the upstream change. Quick 4-run checks (not counted, never sent to Flagsmith): `gpt-5.6-luna`
-wired 4 of 4 and `gpt-5.6-terra` 3 of 4 from today's page. Not done: other agents (Gemini CLI was set up, but every run hit its
+(an older model than `gpt-6-luna`) wired 4 of 4 and `gpt-5.6-terra` 3 of 4 from today's page. Not done: other agents (Gemini CLI was set up, but every run hit its
 free quota and none counted) and open-weights models (no GPU, and free hosted tiers are far smaller than
 one agent run).
 

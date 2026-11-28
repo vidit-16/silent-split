@@ -260,7 +260,7 @@ const reachCards = [
     [['Wired correctly', frac(R.py.official_control), frac(R.py.official_live_checklist_py2)],
      ['Still works with Flagsmith down', frac(R.py.official_control, 'resilient'), frac(R.py.official_live_checklist_py2, 'resilient')],
      ['App broken', frac(R.py.official_control, 'crashed'), frac(R.py.official_live_checklist_py2, 'crashed')]],
-    'No verdict: the run cap stopped today\'s page at 48',
+    'No verdict: the run cap was reached with today\'s page at 48',
     `Flagsmith needs 50 a version. Shown as a description only: 95% intervals ${ci(R.py.official_control.wired_ci95)} and ${ci(R.py.official_live_checklist_py2.wired_ci95)}. The checklist was written for the Python SDK, and its wording was fixed once after a first attempt crashed every app.`],
   ['A newer small model', `gpt-6-luna · Node.js · Flagsmith experiment ${N.flagsmith.luna.experiment}`,
     [['Wired correctly', frac(R.luna.official_control), frac(R.luna.official_live_checklist)],
@@ -292,10 +292,10 @@ ${NAV('story')}
   <h1 id="h-hero" data-rise style="--i:0">${off.official_control.wired} of ${off.official_control.runs} agents wired the A/B test.</h1>
   <div class="hero-grid">
   <div class="hero-copy">
-  <p class="intro" data-rise style="--i:1">We pasted Flagsmith's own coding-agent prompt, unchanged, into a small coding model and pointed it at today's Run an Experiment page, ${off.official_control.runs} times. ${runsLink({ round: 'official', docs: "Today's page" }, 'Not one app')} measured its test correctly: one identity per visitor, every exposure and sign-up recorded. With a six-item checklist added to the same page, every SDK tab kept: ${runsLink({ round: 'official', docs: "Today's page with the checklist" }, `${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}`)}.</p>
+  <p class="intro" data-rise style="--i:1">We pasted Flagsmith's own coding-agent prompt, unchanged, into a small coding model, gpt-5.4-mini, and pointed it at today's Run an Experiment page, ${off.official_control.runs} times. ${runsLink({ round: 'official', docs: "Today's page" }, 'Not one app')} measured its test correctly: one identity per visitor, every exposure and sign-up recorded. With a six-item checklist added to the same page, every SDK tab kept: ${runsLink({ round: 'official', docs: "Today's page with the checklist" }, `${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}`)}.</p>
   <p class="second" data-rise style="--i:2">Our first experiment, with a shorter task: ${runsLink({ round: 'main', docs: "Today's page" }, `${m.control.wired} of ${m.control.runs}`)} from today's page, ${runsLink({ round: 'main', docs: 'Node.js tab only' }, `${m.node_only.wired} of ${m.node_only.runs}`)} from its Node.js part alone, ${runsLink({ round: 'main', docs: 'The checklist' }, `${m.agent_ready.wired} of ${m.agent_ready.runs}`)} with the first five checklist items added.</p>
   <div class="actions" data-rise style="--i:3"><a class="button" href="#ship">Would you ship it?</a><a class="link" href="/runs/">See all ${num('total_graded_runs')} runs</a></div>
-  <p class="caveat" data-rise style="--i:4">Mostly a small-model problem: a frontier model, gpt-6.2-sol, wired ${fr.control.wired} of ${fr.control.runs} from today's page alone, using about twice the input tokens. The small one, gpt-5.4-mini, is the kind teams run in CI.</p>
+  <p class="caveat" data-rise style="--i:4">The wiring failures are this model's: two newer small models wired ${frac(R.luna.official_control)} and ${frac(R.reserve.official_control)} from today's page, and a frontier model ${fr.control.wired} of ${fr.control.runs} on our shorter task. What held on every model: apps built from today's page <a class="link" href="#reach">fall over when Flagsmith is down</a>, and the checklist fixes that.</p>
   </div>
   <div class="stage">
     <p class="stage-cap small">Replayed from two runs of the main experiment: 20 scripted visitors each.</p>
@@ -447,7 +447,7 @@ ${NAV('story')}
       </div>`).join('\n      ')}
     </div>
   </div>
-  <div class="loopnote"><p>Each round's failed runs become the next version. A command drafts it from a fixed library, with the agents' own code as evidence; it calls no model, and a person approves. It missed the fourth version's biggest fix, an events URL the SDK ignores, so we added that by hand and said so. Its draft of a fifth only repeats items the fourth already has, so we didn't run it.</p></div>
+  <div class="loopnote"><p>Each round's failed runs become the next version. A command drafts it from a fixed library, with the agents' own code as evidence, and a person approves; every change in Flagsmith is a printed CLI command. It missed the fourth version's biggest fix, an events URL the SDK ignores, so we added that by hand and said so. We then let a small model draft from the same runs: it missed that fix three times out of three, and its one idea contradicted the SDK. So a person still reads every proposal.</p></div>
 </section>
 
 <section class="section wrap fs" id="flagsmith" aria-labelledby="h-fs">
