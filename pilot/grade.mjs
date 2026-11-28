@@ -18,7 +18,7 @@ const exec = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const FLAGSMITH = 'http://localhost:8000';
-const FLAG = 'cta_label';
+let FLAG = 'cta_label'; // the skill runs grade the flag the agent created (opts.flag)
 const EVENT = 'signup_clicked';
 const LABELS = { 'Start free trial': 'trial', 'Sign up': 'control' };
 
@@ -244,6 +244,7 @@ async function logs(name) {
 // Options (defaults are the experiment's grading; the referee runs pass more visitors and its own
 // environment): serverKey, visitors, clickers, heldout.
 export async function grade(workspace, opts = {}) {
+  FLAG = opts.flag ?? 'cta_label';
   const VISITORS = opts.visitors ?? 20;
   const CLICKERS = opts.clickers ?? 10;
   const serverKey = opts.serverKey ?? process.env.FIXTURE_SERVER_KEY;

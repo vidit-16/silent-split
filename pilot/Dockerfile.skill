@@ -1,0 +1,6 @@
+# The Track 04 skill runs: the agent image plus the official Flagsmith CLI, so the agent itself
+# creates the flag, metric and experiment.
+FROM toggle-agent
+RUN npm install -g @flagsmith/cli@2.0.0 && flagsmith --version
+COPY agent-entry-skill.sh /usr/local/bin/agent-entry-skill
+RUN sed -i 's/\r$//' /usr/local/bin/agent-entry-skill && chmod +x /usr/local/bin/agent-entry-skill
