@@ -316,7 +316,6 @@ p + p { margin-top: 0.9em; }
 .trio { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px var(--gutter); align-items: start; }
 .trio figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; align-content: start; }
 .trio figure:first-child { grid-column: 1 / -1; }
-.trio figure:first-child .crop { max-width: 980px; }
 .trio .crop { overflow: hidden; border-radius: 6px; }
 .trio img { width: 100%; height: auto; background: transparent; }
 .trio figcaption { font-size: 16px; max-width: 40ch; padding-bottom: 34px; }
