@@ -239,7 +239,7 @@ const refLead = Math.round(Math.max(...Object.values(N.referee.fixed.results.res
 const shot = (fresh, old) => (existsSync(at(`site/assets/flagsmith/${fresh}`)) ? `/assets/flagsmith/${fresh}` : `/assets/flagsmith/${old}`);
 const TRIO = [
   [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Flagsmith suggested rolling the third version out; it now reads rolled out to everyone.`, existsSync(at('site/assets/flagsmith/winner-phone.png')) ? '/assets/flagsmith/winner-phone.png' : null],
-  [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run.`],
+  [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run; all seven now completed.`],
   [shot('rollout-crop.png', 'flag.jpg'), 'The third version rolled out in Flagsmith', `<strong>Shipped by the flag.</strong> On 27 Nov we completed the experiment and rolled the third version out to every reader.`],
 ];
 const ALSO = [
