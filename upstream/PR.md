@@ -1,7 +1,7 @@
 # Upstream PR draft (not opened)
 
 Target: `Flagsmith/flagsmith`, branch `main`, one file: `docs/docs/experimentation/run-an-experiment.mdx`.
-The changed file is `upstream/run-an-experiment.mdx` (37 lines added, 2 changed; passes `prettier@3.4.2 --check`
+The changed file is `upstream/run-an-experiment.mdx` (42 lines added, 2 changed; passes `prettier@3.4.2 --check`
 with the docs' Prettier settings: print width 120, prose wrap always, single quotes, tab width 4).
 `run-an-experiment.orig.mdx` is the page as of `141b97fe8b` (23 Nov 2026), the version every round tested against.
 
@@ -31,10 +31,15 @@ Placeholder to fill before opening: `<REPO_URL>` (public link to this repository
   `EventProcessorConfig` (not a `dict`) and that `DefaultFlag` comes from `flagsmith.models`.
 - Nothing else changes. The other tabs and examples are as they were.
 
-Why: when a small coding model wires up an experiment from this page, the result usually runs and sends events but the
-results are meaningless. With Flagsmith's own coding-agent prompt pointing at today's page, 0 of 64 runs were wired
-correctly (details below). Of the 39 that looked fine, 17 used the IP address as the identity, 11 a fixed identifier,
-and 3 a new identity per request. Nothing throws, so neither the agent nor the developer notices.
+Why: we gave Flagsmith's own coding-agent prompt, pointing at this page, to coding agents and ran what they built.
+Two things came out.
+
+- On every model we tried, most apps built from today's page stopped serving when Flagsmith was unreachable: 3 of 48,
+  7 of 51 and 13 of 50 still served. With the checklist: 51 of 62, 65 of 71 and 46 of 55.
+- One small model, `gpt-5.4-mini`, almost never wired the experiment correctly: 0 of 64 in Node.js, 3 of 48 in Python.
+  The apps ran and sent events, but the results meant nothing: of the 39 Node.js apps that looked fine, 17 used the IP
+  address as the identity, 11 a fixed identifier and 3 a new identity per request. With the checklist: 33 of 50 and
+  39 of 62. Two newer small models already wired correctly from today's page, and the checklist didn't change that.
 
 ## How did you test this code?
 
@@ -60,7 +65,7 @@ What Flagsmith's analysis says, per experiment:
 
 - `gpt-5.4-mini`, Node.js (experiment 7): no verdict on wiring, because today's page had no successes and it needs at
   least five per arm. Checks passed +180.4%.
-- `gpt-5.4-mini`, Python (experiment 17): no verdict, because the run cap stopped the control arm at 48 runs. Fisher's
+- `gpt-5.4-mini`, Python (experiment 17): no verdict, because the run cap was reached with the control arm at 48 runs. Fisher's
   exact test on wiring gives p = 2.6e-10; that is descriptive only.
 - `gpt-6-luna` (experiment 16) and `gpt-reserve` (experiment 18) already wire from today's page. Wiring: no significant
   change for `gpt-6-luna` (20% chance to be best); 81.2% for `gpt-reserve`, below the 95% bar we set before running.
@@ -78,8 +83,8 @@ at the SDK tab and adds the one-line note in the Node.js tab.
 
 **Limits:**
 
-- The tested checklist named SDK calls inline (Node.js or Python). This version, rewritten to be SDK-neutral with the
-  calls moved into the tabs as reviewers asked, has not been re-run.
+- The tested checklist named SDK calls inline (Node.js or Python). This version is rewritten to be SDK-neutral, with the
+  calls moved into each SDK's tab so the page stays language-neutral; that wording has not been re-run.
 - Small models only, one agent harness (Codex CLI), one small app per language, scripted visitors, a self-hosted
   Flagsmith (so the events URL matters more than on Cloud). A frontier model (`gpt-6.2-sol`) wired 19 of 20 from
   today's page, on a shorter task than Flagsmith's prompt.

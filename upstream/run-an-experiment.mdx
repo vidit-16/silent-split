@@ -20,7 +20,7 @@ jobs:
 1. **Record exposures**: tell Flagsmith when an identity actually experienced a variation.
 2. **Record conversion events**: send the events your metrics aggregate.
 
-## Wiring checklist (read this first)
+## Wiring checklist
 
 Experiment results are only valid if every item below holds. Most of these mistakes don't throw an error; they silently
 corrupt the results. The calls for each SDK are in the tabs below.
@@ -222,9 +222,13 @@ from flagsmith.models import DefaultFlag
 flagsmith = Flagsmith(
     environment_key="YOUR_ENVIRONMENT_KEY",
     enable_events=True,
-    # Serve the control value if Flagsmith is unreachable
+    # If Flagsmith is unreachable, the experiment's flag falls back to its control value; other flags stay off
     request_timeout_seconds=3,
-    default_flag_handler=lambda feature_name: DefaultFlag(enabled=True, value="your-control-value"),
+    default_flag_handler=lambda feature_name: (
+        DefaultFlag(enabled=True, value="your-control-value")
+        if feature_name == "checkout_button"
+        else DefaultFlag(enabled=False, value=None)
+    ),
     # Self-hosted only:
     # api_url="https://flagsmith.example.com/api/v1/",
     # event_processor_config=EventProcessorConfig(
@@ -269,9 +273,12 @@ import { DefaultFlag, Flagsmith } from '@flagsmith/nodejs';
 const flagsmith = new Flagsmith({
     environmentKey: 'YOUR_ENVIRONMENT_KEY',
     enableEvents: true,
-    // Serve the control value if Flagsmith is unreachable
+    // If Flagsmith is unreachable, the experiment's flag falls back to its control value; other flags stay off
     requestTimeoutSeconds: 3,
-    defaultFlagHandler: () => new DefaultFlag('your-control-value', true),
+    defaultFlagHandler: (featureName) =>
+        featureName === 'checkout_button'
+            ? new DefaultFlag('your-control-value', true)
+            : new DefaultFlag(undefined, false),
     // Self-hosted only:
     // apiUrl: 'https://flagsmith.example.com/api/v1/',
     // eventProcessorConfig: { eventsApiUrl: 'https://events.flagsmith.example.com/' },
