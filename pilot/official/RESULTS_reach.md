@@ -10,7 +10,7 @@ checklist. Numbers from `site/data/numbers.json` (generated from the run files a
 |---|---|---|---|---|
 | B2, exp. 17 | `gpt-5.4-mini`, Python (Flask) | 3 of 48 (6%) | 39 of 62 (63%) | **No verdict**: the 115-run cap was reached with today's page at 48, and a capped round is reported with raw rates only |
 | A2, exp. 16 | `gpt-6-luna`, Node.js | 45 of 51 (88%) | 59 of 71 (83%) | **Does not carry over** on wiring (chance to be best 20%) |
-| C, exp. 18 | `gpt-reserve`, Node.js | 33 of 50 (66%) | 41 of 55 (75%) | **Does not carry over** on wiring (chance to be best 81.2%, under 95%) |
+| C, exp. 18 | `gpt-reserve`, Node.js | 33 of 50 (66%) | 41 of 55 (75%) | **Does not carry over**: unclear on wiring (chance to be best 81.2%, under 95%), and the broken-apps guardrail counts against it |
 
 Still works with Flagsmith down: 3 → 51 of 62 (Python), 7 → 65 of 71 (luna, 99.1% chance to be best),
 13 → 46 of 55 (reserve, 99.7%).

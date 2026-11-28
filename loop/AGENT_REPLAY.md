@@ -36,8 +36,8 @@ they show. Nothing is re-run or dropped. A person reads every proposal; nothing 
 
 ## Result (28 Nov 2026, 18:40 IST)
 
-**It didn't find it, in any of the three runs.** All three are in `loop/replay_agent_v4/` (`DRAFT.md`, and each run's
-`proposals.json` and log).
+**It didn't find it, in any of the three runs.** All three are in `loop/replay_agent_v4/` (`DRAFT.md`, each run's log,
+and `proposals.json` for runs 1 and 2; run 3 wrote no file, and its last message says it found nothing new).
 
 | Run | Time | Proposals | Found the events-URL fix | What it proposed |
 |---|---|---|---|---|

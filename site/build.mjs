@@ -272,7 +272,7 @@ const reachCards = [
     [['Wired correctly', frac(R.reserve.official_control), frac(R.reserve.official_live_checklist)],
      ['Still works with Flagsmith down', frac(R.reserve.official_control, 'resilient'), frac(R.reserve.official_live_checklist, 'resilient')],
      ['App broken', frac(R.reserve.official_control, 'crashed'), frac(R.reserve.official_live_checklist, 'crashed')]],
-    'Doesn\'t carry over on wiring: under the 95% bar',
+    'Doesn\'t carry over: unclear on wiring, and a guardrail counts against it',
     `Wiring: chance to be best ${best(rinf('reserve', 'agent_wired_correctly'))}. Outage case: ${best(rinf('reserve', 'agent_resilient'))}. Most of its failures were runs that stopped at a step our sandbox couldn't do, on both pages.`],
 ];
 

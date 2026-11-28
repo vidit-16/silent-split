@@ -275,7 +275,7 @@ async function ship() {
   const res = say(['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/results/`]);
   const p = res?.results?.payload;
   if (!p) throw new Error(`Flagsmith has no results for experiment ${state.experiment} yet`);
-  const names = Object.fromEntries(fsCli(['api', `api/v1/environments/${ENV}/experiment-metrics/`, '--jq', '[.results[]|{id,name}]']).map((m) => [m.id, m.name]));
+  const names = Object.fromEntries(say(['api', `api/v1/environments/${ENV}/experiment-metrics/`, '--jq', '[.results[]|{id,name}]']).map((m) => [m.id, m.name]));
   const by = Object.fromEntries(p.metrics.map((m) => [names[m.metric_id], m]));
   const inf = (m) => by[m]?.inference?.[name];
   const pct = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;

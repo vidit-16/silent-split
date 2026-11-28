@@ -79,6 +79,8 @@ raw rates and Wilson intervals, without the rule above, because Flagsmith gives 
 
 ## Amendment 1 (28 Nov 2026, 13:30 IST, after the first runs and before any run of the rounds below)
 
+(Correction, added later: the time above is wrong. The commit is 12:53 IST; the re-runs below started at 12:55.)
+
 Both rounds were stopped early, because neither was measuring the docs. The runs they produced are kept and
 reported as they stand (Flagsmith experiments 13 and 14, tags `luna` and `py`); none is reused below.
 
