@@ -1,0 +1,7 @@
+{
+  "buildCommand": "node site/build.mjs",
+  "outputDirectory": "site/dist",
+  "installCommand": "echo no install needed",
+  "framework": null,
+  "cleanUrls": true
+}
