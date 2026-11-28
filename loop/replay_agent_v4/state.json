@@ -1,0 +1,14 @@
+{
+  "name": "replay_agent_v4",
+  "from": {
+    "tag": "official",
+    "arm": "official_live_checklist",
+    "docs": "pilot/docs/live_checklist.md"
+  },
+  "status": "awaiting approval",
+  "proposed": [
+    "breaks_when_flagsmith_down",
+    "no_exposures",
+    "new_identity_per_request"
+  ]
+}

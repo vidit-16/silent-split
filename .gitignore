@@ -8,3 +8,4 @@ pilot/reference/*.grade.json
 pilot/docs/raw/set-up-with-a-coding-agent.*
 site/dist/
 .claude/
+loop/*/agent-input/

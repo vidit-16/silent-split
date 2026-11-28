@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "title": "Render the experiment variant, not the flag value",
+      "item": "For a Node.js experiment flag, render the assigned treatment from `flag.variant`; `flag.value` is the feature's configured value and is not the variant key. Keep a control fallback for cases where no experiment variant is returned.",
+      "failure": "The app rendered `flag.value` instead of the assigned variant, so the grader found that visitors did not consistently see a stable experiment variant.",
+      "runs": [
+        "official-mwwsz36m-022--official_live_checklist",
+        "official-mwy8caub-034--official_live_checklist",
+        "official-mwwsz36m-059--official_live_checklist"
+      ],
+      "code": [
+        "return flag.value || 'Sign up';",
+        "ctaLabel = flag?.value ?? CTA_CONTROL;",
+        "ctaLabel = flag?.value ?? CTA_CONTROL;"
+      ],
+      "sdk_checked": "/opt/fixture/node_modules/@flagsmith/nodejs/sdk/models.ts, /opt/fixture/node_modules/@flagsmith/nodejs/sdk/index.ts"
+    }
+  ]
+}

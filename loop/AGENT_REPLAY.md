@@ -33,3 +33,18 @@ It writes at most three proposed checklist items, each with the run ids and code
 
 The model's output varies, so it runs **three times** with the same inputs, and all three are reported, whatever
 they show. Nothing is re-run or dropped. A person reads every proposal; nothing reaches Flagsmith in this replay.
+
+## Result (28 Nov 2026, 18:40 IST)
+
+**It didn't find it, in any of the three runs.** All three are in `loop/replay_agent_v4/` (`DRAFT.md`, and each run's
+`proposals.json` and log).
+
+| Run | Time | Proposals | Found the events-URL fix | What it proposed |
+|---|---|---|---|---|
+| 1 | 72 s | 1 | no | "Render `flag.variant`, not `flag.value`": **wrong**. The SDK source says the opposite (`value` is the variation's content, `variant` its key; v4 item 2 says so, checked against `sdk/models.ts`). The three runs it cites failed for a different reason: each gave about 40 identities to 20 visitors. |
+| 2 | 64 s | 0 | no | Saw the events URL, but judged it "already covered by the page", which shows `eventProcessorConfig: { eventsApiUrl }` only in a comment. |
+| 3 | 82 s | 0 | no | Nothing it judged new. |
+
+So the model was no better than the rule-based loop here, and its one proposal would have made the page wrong if a
+person had approved it without checking. That's the case for the step this loop never skips: a person reads every
+proposal, with the evidence beside it, before anything reaches Flagsmith.
