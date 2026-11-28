@@ -65,10 +65,10 @@ Flagsmith is down" from 13/70 to 52/52 (lift +438%, chance to win 99.9%), from t
 Protocols were committed before each round, and every run's code, diff and grade is in {{repo}}.
 
 **Not in this diff: a note for self-hosted setups.** The examples show the events URL only as a commented-out
-`eventProcessorConfig: { eventsApiUrl }` line under "Self-hosted only". Against a self-hosted Flagsmith, 6 of 51
+`eventProcessorConfig: { eventsApiUrl }` line under "Self-hosted only". Against a self-hosted Flagsmith, 6 of the 50
 runs with this checklist passed it under names the Node.js SDK doesn't read (`eventsUrl`, `analyticsUrl`,
-`environmentUrls.events`), so events went to the default host and never arrived. A follow-up round added one
-checklist item naming the exact option: that failure went from 6 of 51 runs to 1 of 51. The round as a whole
+`environmentUrls.events`), so events went to the default host and never arrived. A follow-up round compared this
+checklist with one that adds an item naming the exact option: runs with no events went from 6 of 51 to 1 of 51. The round as a whole
 (40/51 vs 34/51 wired, chance to win 88.6%) didn't clear the 95% bar we set before running it, so that item is not
 part of this PR. If it's useful, a one-line note after the snippet could say that the SDK reads the events URL only
 from `eventProcessorConfig.eventsApiUrl`.
