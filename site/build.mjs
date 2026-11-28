@@ -13,7 +13,7 @@ const OUT = at('site/dist');
 const REPO = (process.env.SITE_REPO ?? 'https://github.com/vidit-16/silent-split').replace(/\/$/, '');
 const SITE = (process.env.SITE_URL ?? 'https://silent-split-dusky.vercel.app').replace(/\/$/, '');
 // PR_URL: the opened pull request to Flagsmith's docs, once it exists.
-const PR_URL = process.env.PR_URL ?? '';
+const PR_URL = process.env.PR_URL ?? 'https://github.com/Flagsmith/flagsmith/pull/9174';
 const gh = (path = '') => (REPO ? `${REPO}${path ? `/blob/main/${path}` : ''}` : '#repo-not-public-yet');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

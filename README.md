@@ -158,7 +158,7 @@ person reads every proposal before anything reaches Flagsmith. See `loop/README.
 | `docs-server/` | The flag-driven docs server |
 | `scripts/loop.mjs`, `scripts/lib/` | The loop: draft, approve, start, ship, through the Flagsmith CLI |
 | `scripts/numbers.mjs` | Every number on the site, from run files and Flagsmith's API |
-| `upstream/` | The checklist as a change to Flagsmith's docs, SDK-neutral with the SDK lines in each tab, drafted as a pull request |
+| `upstream/` | The checklist as a change to Flagsmith's docs, SDK-neutral with the SDK lines in each tab, opened as [Flagsmith/flagsmith#9174](https://github.com/Flagsmith/flagsmith/pull/9174) (issue [#9173](https://github.com/Flagsmith/flagsmith/issues/9173)) |
 | `site/` | The site: the story page and the run explorer |
 
 ## Built and not built

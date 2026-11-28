@@ -1,4 +1,4 @@
-# Upstream PR draft (not opened)
+# Upstream PR (opened: https://github.com/Flagsmith/flagsmith/pull/9174, issue #9173)
 
 Target: `Flagsmith/flagsmith`, branch `main`, one file: `docs/docs/experimentation/run-an-experiment.mdx`.
 The changed file is `upstream/run-an-experiment.mdx` (42 lines added, 2 changed; passes `prettier@3.4.2 --check`
