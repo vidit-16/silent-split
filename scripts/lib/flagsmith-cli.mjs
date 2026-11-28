@@ -38,4 +38,8 @@ export function fsCli(args, { input, allowFail = false } = {}) {
 }
 
 // The command line a person would type, for printing what the loop runs.
-export const shown = (args) => `flagsmith ${args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`;
+// The environment key is shown as $FLAGSMITH_ENVIRONMENT_KEY, so it never lands in a log or a screen recording.
+export const shown = (args) => {
+  const env = process.env.FLAGSMITH_ENVIRONMENT_KEY;
+  return `flagsmith ${args.map((a) => (env ? a.split(env).join('$FLAGSMITH_ENVIRONMENT_KEY') : a)).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`;
+};

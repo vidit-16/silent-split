@@ -268,9 +268,11 @@ async function start() {
 // best of at least 95% and no guardrail's interval lies wholly on the wrong side of zero.
 async function ship() {
   const { name } = args;
-  const state = readState(name, 'running');
+  const state = readState(name, ['running', 'approved', 'shipped', 'tested, not shipped']);
   const ENV = process.env.FLAGSMITH_ENVIRONMENT_KEY;
-  const res = fsCli(['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/results/`]);
+  const say = (a) => { console.log(`  $ ${shown(a)}`); return fsCli(a); };
+  const exp = say(['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/`]);
+  const res = say(['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/results/`]);
   const p = res?.results?.payload;
   if (!p) throw new Error(`Flagsmith has no results for experiment ${state.experiment} yet`);
   const names = Object.fromEntries(fsCli(['api', `api/v1/environments/${ENV}/experiment-metrics/`, '--jq', '[.results[]|{id,name}]']).map((m) => [m.id, m.name]));
@@ -294,6 +296,13 @@ async function ship() {
   const winner = Boolean(w && w.chance_to_win >= 0.95 && !breached.length);
   console.log(winner ? `The rule says: ship "${name}".` : `The rule says: keep "${state.from.arm}"; "${name}" is tested, not shipped.`);
   const rollout = winner ? name : state.from.arm;
+  // Already completed in Flagsmith: report what was decided, change nothing.
+  if (exp.status === 'completed') {
+    const kept = exp.rollout_decision === 'variant' ? name : state.from.arm;
+    console.log(`Experiment ${state.experiment} was already completed on ${exp.ended_at.slice(0, 10)}: "${kept}" rolled out to everyone. Nothing to do.`);
+    return;
+  }
+  if (exp.status !== 'running') throw new Error(`experiment ${state.experiment} is ${exp.status}, not running`);
   if (!(await confirm(`Complete experiment ${state.experiment} and roll out "${rollout}" to everyone?`, name))) return;
   const body = winner
     ? { rollout_decision: 'variant', rollout_variant: fsCli(['feature', 'get', state.flag, '--json']).variants.find((o) => o.key === name).id }
@@ -309,7 +318,8 @@ async function ship() {
 function readState(name, want) {
   if (!name || !existsSync(`loop/${name}/state.json`)) throw new Error('needs --name of an existing draft');
   const state = JSON.parse(readFileSync(`loop/${name}/state.json`, 'utf8'));
-  if (state.status !== want) throw new Error(`"${name}" is ${state.status}, not ${want}`);
+  const wants = [want].flat();
+  if (!wants.includes(state.status)) throw new Error(`"${name}" is ${state.status}, not ${wants.join(' or ')}`);
   return state;
 }
 
