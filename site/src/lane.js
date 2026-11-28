@@ -40,7 +40,7 @@ export function laneHTML(lane, { rows = true, waiting = false } = {}) {
     return `<span class="id${one}${waiting ? ' waiting' : ''}" data-i="${b.from}" style="left:${left}%;width:calc(${width}% - 4px)">${b.to > b.from ? `<code>${esc(b.id)}</code>` : ''}</span>`;
   }).join('');
   const table = rows ? `<table class="rows"><thead><tr><th scope="col">Visitor</th><th scope="col">Identity Flagsmith saw</th><th scope="col">Exposure</th><th scope="col">Sign-up</th></tr></thead><tbody>${
-    lane.visitors.map((v, i) => `<tr class="${waiting ? 'waiting' : ''}" data-i="${i}"><td>${i + 1}</td><td>${v.id ? `<code>${esc(short(v.id))}</code>` : '<span class="bad">none</span>'}</td><td>${v.exposed ? esc(v.variant ?? 'yes') : '—'}</td><td>${v.converted ? (v.attributed ? `joined to <code>${esc(short(v.id))}</code>` : '<span class="bad">lost</span>') : '—'}</td></tr>`).join('')
+    lane.visitors.map((v, i) => `<tr class="${waiting ? 'waiting' : ''}" data-i="${i}"><td>${i + 1}</td><td>${v.id ? `<code>${esc(short(v.id))}</code>` : '<span class="bad">none</span>'}</td><td>${v.exposed ? esc(v.variant ?? 'yes') : '—'}</td><td>${v.converted ? (v.attributed ? 'joined' : '<span class="bad">lost</span>') : '—'}</td></tr>`).join('')
   }</tbody></table>` : '';
   return `<div class="lane-body">
     <div class="crowd" aria-hidden="true">${crowd}</div>

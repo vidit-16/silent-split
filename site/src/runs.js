@@ -73,7 +73,7 @@ function render() {
     <td>${esc(r.docs)}</td>
     <td><span class="mark ${r.outcome}">${esc(OUTCOME[r.outcome])}</span>${r.kinds.length && !r.wired && r.kinds[0] !== 'crash:other' ? `<span class="sub muted">${esc(KIND[r.kinds[0]] ?? r.kinds[0])}</span>` : ''}</td>
     <td class="r nums">${r.identities}</td>
-    <td class="r nums">${r.checks_passed} <span class="muted">/${r.checks_total}</span></td>
+    <td class="r nums">${r.checks_passed}<span class="muted">/${r.checks_total}</span></td>
     <td class="r nums">${r.input_tokens != null ? `${Math.round(r.input_tokens / 1000)}k` : '—'}</td>
     <td class="r nums">${r.agent_seconds != null ? `${r.agent_seconds}s` : '—'}</td>
   </tr>`).join('');
@@ -107,7 +107,7 @@ async function detail() {
     <p class="verdict-line"><span class="mark ${r.outcome}">${esc(OUTCOME[r.outcome])}</span> ${r.kinds.map((k) => `<span class="kind">${esc(KIND[k] ?? k)}</span>`).join('')}</p>
     <dl class="facts">
       <div><dt>Checks passed</dt><dd class="nums">${r.checks_passed} of ${r.checks_total}</dd></div>
-      <div><dt>Identities Flagsmith saw</dt><dd class="nums">${r.identities}</dd></div>
+      <div><dt>Identities</dt><dd class="nums">${r.identities}</dd></div>
       <div><dt>Input tokens</dt><dd class="nums">${r.input_tokens?.toLocaleString('en-GB') ?? '—'}</dd></div>
       <div><dt>Agent time</dt><dd class="nums">${r.agent_seconds ?? '—'} s</dd></div>
     </dl>

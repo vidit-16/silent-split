@@ -21,7 +21,7 @@
 
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
-  --step-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+  --step-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   --step-head: clamp(1.875rem, 1.2rem + 2.8vw, 3.5rem);
   --step-display: clamp(3rem, 1.1rem + 4.6vw, 4.75rem);
 
@@ -193,7 +193,7 @@ p + p { margin-top: 0.9em; }
 .note { padding: 22px 0 26px; }
 .note strong { display: block; color: var(--bad); font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); letter-spacing: -0.04em; line-height: 1; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .note p { max-width: 44ch; }
-.page { grid-column: 7 / span 6; background: #f5f7fa; color: #1b2230; font-size: 14px; line-height: 1.55; padding: 32px 36px 132px; max-height: 1180px; overflow: hidden; position: relative; border-radius: 6px; }
+.page { grid-column: 7 / span 6; background: #f5f7fa; color: #1b2230; font-size: 14px; line-height: 1.55; padding: 32px 36px 100px; max-height: 1180px; overflow: hidden; position: relative; border-radius: 6px; }
 .page h3, .page h4 { font-family: var(--font-text); letter-spacing: 0; color: #0b1220; line-height: 1.3; }
 .page h3 { font-size: 22px; margin: 0 0 10px; }
 .page h4 { font-size: 15px; margin: 22px 0 8px; }
@@ -228,6 +228,7 @@ p + p { margin-top: 0.9em; }
 .compare .after { margin-top: 40px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
 .compare .after p { grid-column: 1 / span 7; }
 .compare .after p.muted { grid-column: 8 / span 5; }
+.compare .after p + p { margin-top: 0; }
 
 /* ---------- the side effect: bars standing on the edge ---------- */
 .bars { position: relative; overflow: hidden; }
@@ -312,14 +313,15 @@ p + p { margin-top: 0.9em; }
 /* ---------- Flagsmith decides: three pictures, three lines ---------- */
 .fs h2 { font-size: var(--step-head); }
 .fs .lead { margin-top: 20px; max-width: 52ch; }
-.trio { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px var(--gutter); align-items: start; }
+.trio { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px var(--gutter); align-items: start; }
+.trio figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; align-content: start; }
 .trio figure:first-child { grid-column: 1 / -1; }
 .trio figure:first-child .crop { max-width: 980px; }
 .trio .crop { overflow: hidden; border-radius: 6px; }
 .trio img { width: 100%; height: auto; background: transparent; }
-.trio figcaption { margin-top: 14px; font-size: 16px; max-width: 40ch; }
+.trio figcaption { font-size: 16px; max-width: 40ch; padding-bottom: 34px; }
 .trio figcaption strong { font-weight: 600; }
-.also { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+.also { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); max-width: 1100px; }
 .also li { font-size: 15px; color: var(--muted); border-top: 2px solid var(--raised); padding-top: 14px; }
 .also strong { color: var(--ink); font-weight: 600; }
 
@@ -458,6 +460,8 @@ p + p { margin-top: 0.9em; }
 
 
   .trio, .also { grid-template-columns: 1fr; gap: 32px; margin-top: 32px; }
+  .trio { row-gap: 14px; }
+  .trio figcaption { padding-bottom: 18px; }
   .mosaic .tiles { display: block; margin-top: 32px; }
   .mosaic .shot img { aspect-ratio: 4 / 3; }
   .mosaic .side { margin-top: 16px; }
@@ -487,7 +491,7 @@ p + p { margin-top: 0.9em; }
 .ex-title { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
 .ex-title h1 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }
 .ex-title p { margin-top: 6px; max-width: 80ch; }
-.ex-tabs { display: flex; gap: 24px; margin-top: 28px; border-bottom: 1px solid #222a3b; overflow-x: auto; } /* taste-skill-ignore: app screen tab rule */
+.ex-tabs { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 28px; border-bottom: 1px solid #222a3b; } /* taste-skill-ignore: app screen tab rule */
 .ex-tabs button { padding: 10px 0 11px; font-size: 14px; color: var(--muted); white-space: nowrap; border-bottom: 1px solid transparent; margin-bottom: -1px; } /* taste-skill-ignore: app selection line */
 .ex-tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); }
 .ex-tabs button:hover { color: var(--ink); }
@@ -505,7 +509,7 @@ p + p { margin-top: 0.9em; }
 .ex-table tr[data-id] { cursor: pointer; }
 .ex-table tr[data-id]:hover td { background: var(--surface); }
 .ex-table tr[aria-selected='true'] td { background: var(--surface); }
-.ex-table tr[aria-selected='true'] td:first-child { box-shadow: inset 1px 0 0 var(--accent); } /* taste-skill-ignore: app selection line */
+.ex-table tr[aria-selected='true'] td:first-child { box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; } /* taste-skill-ignore: app selection line */
 .ex-table .id { display: block; font-size: 13px; }
 .ex-table .sub { display: block; font-size: 13px; margin-top: 2px; }
 .mark { font-size: 14px; }
@@ -549,11 +553,12 @@ p + p { margin-top: 0.9em; }
 .reach .reach-card { display: flex; flex-direction: column; gap: .6rem; }
 .reach .reach-card h3 { margin: 0; font-size: 1.35rem; }
 .reach .reach-card .meta { margin: 0; opacity: .75; font-size: .9rem; }
-.reach .reach-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-.reach .reach-table th, .reach .reach-table td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid rgba(233, 237, 243, .12); vertical-align: top; }
+.reach .reach-table { width: 100%; border-collapse: collapse; font-size: .95rem; table-layout: fixed; }
+.reach .reach-table th:first-child, .reach .reach-table td:first-child { width: 44%; }
+.reach .reach-table th, .reach .reach-table td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid rgba(233, 237, 243, .12); vertical-align: baseline; }
 .reach .reach-table thead th { font-weight: 600; opacity: .7; font-size: .8rem; }
 .reach .reach-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.reach .stamp { margin: .3rem 0 0; font-weight: 700; color: var(--accent, #a497f5); }
+.reach .stamp { margin: .3rem 0 0; font-weight: 700; color: var(--accent, #a497f5); line-height: 1.4; min-height: 2.8em; }
 .reach .note { margin: 0; font-size: .92rem; line-height: 1.5; }
 .reach .foot { margin-top: 1.5rem; }
 @media (max-width: 900px) { .reach .reach-cards { grid-template-columns: 1fr; } }

@@ -241,6 +241,7 @@ const refBroken = refCount('broken'), refFixed = refCount('fixed');
 const refLead = Math.round(Math.max(...Object.values(N.referee.fixed.results.results.payload.metrics[0].inference).map((i) => Math.max(i.chance_to_win, 1 - i.chance_to_win))) * 100);
 // Three pictures from Flagsmith: the sharp crops (scripts make them from fresh screenshots) when present, else the older shots.
 const shot = (fresh, old) => (existsSync(at(`site/assets/flagsmith/${fresh}`)) ? `/assets/flagsmith/${fresh}` : `/assets/flagsmith/${old}`);
+const pngSize = (url) => { const f = at(`site${url}`); if (!url.endsWith('.png') || !existsSync(f)) return ''; const b = readFileSync(f); return ` width="${b.readUInt32BE(16)}" height="${b.readUInt32BE(20)}"`; };
 const TRIO = [
   [shot('winner-crop.png', 'winner.jpg'), 'Flagsmith confirming the third version', `<strong>The winner, confirmed.</strong> Flagsmith suggested rolling the third version out; it now reads rolled out to everyone.`, existsSync(at('site/assets/flagsmith/winner-phone.png')) ? '/assets/flagsmith/winner-phone.png' : null],
   [shot('experiments-crop.png', 'experiments.jpg'), 'The experiments in Flagsmith', `<strong>Every round is an experiment.</strong> One per docs version, each set up in Flagsmith before its first run.`],
@@ -455,7 +456,7 @@ ${NAV('story')}
   <h2 id="h-fs" data-reveal>Flagsmith decides</h2>
   <p class="lead" data-reveal style="--i:1">Every round is a Flagsmith experiment, with its hypothesis, primary metric and guardrails set before the first run. A flag picks the docs each agent reads; Flagsmith's analysis says what ships.</p>
   <div class="trio">
-    ${TRIO.map(([src, alt, cap, phone], i) => `<figure data-reveal style="--i:${i}"><div class="crop"><picture>${phone ? `<source media="(max-width: 640px)" srcset="${phone}">` : ''}<img src="${src}" alt="${esc(alt)}" loading="lazy"></picture></div><figcaption>${cap}</figcaption></figure>`).join('\n    ')}
+    ${TRIO.map(([src, alt, cap, phone], i) => `<figure data-reveal style="--i:${i}"><div class="crop"><picture>${phone ? `<source media="(max-width: 640px)" srcset="${phone}">` : ''}<img src="${src}" alt="${esc(alt)}"${pngSize(src)}></picture></div><figcaption>${cap}</figcaption></figure>`).join('\n    ')}
   </div>
   <ul class="also">
     ${ALSO.map(([t, p]) => `<li><strong>${esc(t)}</strong> ${esc(p)}</li>`).join('\n    ')}
@@ -536,15 +537,20 @@ ${NAV('story')}
   <p>Let the loop draft the next version from a round's failed runs, or write your own. Approving it creates the Flagsmith experiment; the same agents, app and grader then run against it, and Flagsmith gives the verdict.</p>
   <div class="actions"><a class="button" href="${gh('README.md')}#setup-test-your-own-version-of-the-page">Read the setup steps</a>${PR_URL ? `<a class="link" href="${PR_URL}">The checklist, open as a pull request to Flagsmith's docs</a>` : `<a class="link" href="${gh('upstream/PR.md')}">The checklist, drafted as a pull request to Flagsmith's docs</a>`}</div>
   </div>
-<pre data-ui aria-label="Quick start"><span class="muted"># draft the next version from what failed (then edit loop/my_version/docs.md as you like)</span>
-node scripts/loop.mjs draft --tag official --arm official_control --name my_version
+<pre data-ui aria-label="Quick start"><span class="muted"># draft the next version from what failed
+# (or write your own loop/my_version/docs.md)</span>
+node scripts/loop.mjs draft --tag official \\
+  --arm official_control --name my_version
 
-<span class="muted"># a person approves it at a terminal: this creates the Flagsmith experiment</span>
+<span class="muted"># a person approves it: this creates the Flagsmith experiment</span>
 node scripts/loop.mjs approve --name my_version
 
-<span class="muted"># start the experiment in Flagsmith, then serve the docs and run the agents</span>
-node docs-server/server.mjs docs-server/experiments/my_version.json
-node pilot/run.mjs --flag docs_variant_my_version --docs-server http://localhost:4100   --min-per-arm 50 --expected-arms official_control,my_version --tag my_version</pre>
+<span class="muted"># start it in Flagsmith, serve the docs, run the agents</span>
+node docs-server/server.mjs \\
+  docs-server/experiments/my_version.json
+node pilot/run.mjs --flag docs_variant_my_version \\
+  --docs-server http://localhost:4100 --min-per-arm 50 \\
+  --expected-arms official_control,my_version --tag my_version</pre>
 </section>
 </main>
 
