@@ -4,6 +4,8 @@
 
 **We A/B tested the docs that teach A/B testing, using the product they document.**
 
+Site: https://silent-split-dusky.vercel.app (the story, and every graded run at [/runs](https://silent-split-dusky.vercel.app/runs)).
+
 With Flagsmith's own coding-agent prompt and today's docs page, a small model (`gpt-5.4-mini`) wired 0 of
 64 A/B tests correctly: the apps looked fine and measured nothing. A six-item checklist added to the page
 took it to 33 of 50, and on a Python app from 3 of 48 to 39 of 62. Two newer small models already wire

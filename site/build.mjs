@@ -11,6 +11,7 @@ const show = JSON.parse(readFileSync(at('pilot/showcase/index.json'), 'utf8'));
 const OUT = at('site/dist');
 // The public repo, filled in when it is published (e.g. https://github.com/<user>/<repo>). Until then the links say so.
 const REPO = (process.env.SITE_REPO ?? 'https://github.com/vidit-16/silent-split').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL ?? 'https://silent-split-dusky.vercel.app').replace(/\/$/, '');
 // PR_URL: the opened pull request to Flagsmith's docs, once it exists.
 const PR_URL = process.env.PR_URL ?? '';
 const gh = (path = '') => (REPO ? `${REPO}${path ? `/blob/main/${path}` : ''}` : '#repo-not-public-yet');
@@ -284,7 +285,7 @@ const QA = [
   ['Where do the numbers come from?', `Every number here is generated from the run files and Flagsmith's API, as of ${stamp}.`, `${num('total_graded_runs')} graded runs, ${N.stopped_first_attempts} of them from two first attempts that were stopped and are never used in a result. Runs cut short by usage limits never counted and never reached Flagsmith.`],
 ];
 
-const index = `${head('Silent Split', `We A/B tested Flagsmith's experiment docs on coding agents, using Flagsmith. With Flagsmith's own agent prompt and today's page, a small model wired ${off.official_control.wired} of ${off.official_control.runs} tests. With a six-item checklist added: ${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}.`, '<meta property="og:image" content="/assets/preview.png">')}
+const index = `${head('Silent Split', `We A/B tested Flagsmith's experiment docs on coding agents, using Flagsmith. With Flagsmith's own agent prompt and today's page, a small model wired ${off.official_control.wired} of ${off.official_control.runs} tests. With a six-item checklist added: ${off.official_live_checklist.wired} of ${off.official_live_checklist.runs}.`, `<meta property="og:image" content="${SITE}/assets/preview.png"><meta property="og:url" content="${SITE}/"><meta name="twitter:card" content="summary_large_image">`)}
 <body>
 ${NAV('story')}
 <main>
