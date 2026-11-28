@@ -13,6 +13,7 @@ const ROUNDS = [
   { tag: 'v2', name: 'Second version' },
   { tag: 'v3', name: 'Third version' },
   { tag: 'official', name: "Flagsmith's own prompt" },
+  { tag: 'official_v4', name: "Flagsmith's prompt, fourth version" },
   { tag: 'sol-check', name: 'Frontier model, first check' },
   { tag: 'sol', name: 'Frontier model, reference' },
 ];
@@ -23,6 +24,7 @@ const DOCS = {
   'v2:agent_ready': 'The checklist', 'v2:agent_ready_v2': 'Checklist, second version',
   'v3:agent_ready': 'The checklist', 'v3:agent_ready_v3': 'Checklist, third version (shipped)',
   'official:official_control': "Today's page", 'official:official_live_checklist': "Today's page with the checklist",
+  'official_v4:official_live_checklist': "Today's page with the checklist", 'official_v4:official_live_v4': 'Checklist, fourth version',
   'sol-check:control': "Today's page", 'sol-check:agent_ready': 'The checklist',
   'sol:control': "Today's page", 'sol:agent_ready_v3': 'Checklist, third version (shipped)',
 };

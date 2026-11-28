@@ -179,9 +179,31 @@ const ROUNDS = [
     ] : [
       ['The third version', "Flagsmith's prompt, every tab kept", 'Runs 28 Nov', '50 runs planned'],
       ['Fourth version', 'Adds the events URL for self-hosted Flagsmith; three items made exact', 'Runs 28 Nov', '50 runs planned'],
-    ], decision: ['Registered before it runs', `Flagsmith experiment ${v4.experiment}. The fourth version replaces the third only if Flagsmith gives wiring a chance to win of at least 95% and no guardrail gets worse. Reported either way.`],
+    ], decision: v4Decision(),
   },
 ];
+
+// The rule registered in pilot/official/PROTOCOL_v4.md, applied to Flagsmith's numbers: ship only if wiring's
+// chance to win is at least 95% and no guardrail's interval lies wholly on the wrong side of zero (or, where
+// Flagsmith gives no inference, the fourth version's raw rate is worse).
+function v4Decision() {
+  const rule = 'The fourth version replaces the third only if Flagsmith gives wiring a chance to win of at least 95% and no guardrail gets worse.';
+  const f = N.flagsmith.official_v4;
+  if (!N.official_v4 || !f?.metrics) return ['Registered before it runs', `Flagsmith experiment ${v4.experiment}. ${rule} Reported either way.`];
+  const arm = 'official_live_v4', ctl = 'control';
+  const g = (name) => f.metrics[name];
+  const breached = [['agent_checks_passed', -1], ['agent_resilient', -1], ['agent_input_tokens', 1], ['agent_app_broken', 1]].filter(([name, bad]) => {
+    const m = g(name); const i = m.inference?.[arm];
+    if (i) return bad < 0 ? i.ci_high < 0 : i.ci_low > 0;
+    const rate = (v) => v.sum / v.n; return bad * (rate(m.variants[arm]) - rate(m.variants[ctl])) > 0;
+  });
+  const w = g('agent_wired_correctly').inference?.[arm];
+  const ship = w && w.chance_to_win >= 0.95 && breached.length === 0;
+  const why = w ? `wiring ${range(w)}, chance to win ${(w.chance_to_win * 100).toFixed(1)}%` : 'no verdict on wiring';
+  return ship
+    ? ['Shipped', `Flagsmith experiment ${v4.experiment}: ${why}, no guardrail worse. It replaces the third version in the pull request.`]
+    : ['Tested, not shipped', `Flagsmith experiment ${v4.experiment}: ${why}${breached.length ? `; guardrail worse: ${breached.map(([n]) => n).join(', ')}` : ', no guardrail worse'}. The rule, set before the run, needed 95%, so the pull request keeps the third version.`];
+}
 
 const refCount = (side) => {
   const v = N.referee?.[side]?.results?.results?.payload?.metrics?.[0]?.variants;
