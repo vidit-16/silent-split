@@ -105,3 +105,20 @@ The re-run, set before any of its runs:
 Smoke runs before this amendment (tags `luna2-smoke`, `py2-smoke`) checked only that the fixes run and are not
 counted. Outcomes, the reading, sample size (50 per arm) and caps are as above; Round B2 is capped at
 `--max-runs 115` on the remaining credit.
+
+## Round C: a third small model, `gpt-reserve` (28 Nov 2026, set before any counted run)
+
+Rounds A2 and B2 are finished (Flagsmith experiments 16 and 17); their results are not changed by this round.
+Round A2 showed that `gpt-6-luna` already wires from today's page (45 of 51), so it could not test whether the
+checklist fixes a model that fails. Two free models on the owner's ChatGPT login were then checked with 4 uncounted
+runs each on today's page only (tags `luna56-smoke`, `reserve-smoke`): `gpt-5.6-luna` wired 4 of 4, `gpt-reserve`
+("fast and affordable agentic coding model") wired 2 of 4. This round uses `gpt-reserve`.
+
+- **Round C** (`docs_variant_reserve`, tag `reserve`): exactly Round A2 (Flagsmith's prompt and answers,
+  `TASK_official.md`; the Node.js app; the same two pages, `control.md` and `live_checklist.md`; the three variables
+  set in the agent's shell, `--agent-env`), with the model changed to `gpt-reserve` through the ChatGPT login.
+- Outcomes, metrics, the reading (chance to be best ≥95% on wiring and no guardrail breached; the fallback when
+  today's page has fewer than 5 successes) and the 50-per-arm target are as above. Cap `--max-runs 130`. No API
+  credit is used. If the subscription's usage limit stops it before 50 per arm, it is reported as it stands, with
+  raw rates and Wilson intervals only.
+- The smoke runs are never counted.

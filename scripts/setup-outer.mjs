@@ -2,7 +2,7 @@
 // agent run is an identity and Flagsmith decides which docs version that run receives.
 //   - flag `docs_variant`:    control | node_only | agent_ready      (main experiment)
 //   - flag `docs_variant_aa`: agent_ready | agent_ready_b (identical) (A/A noise check)
-// Usage: node scripts/setup-outer.mjs [--start aa|main|v2|v3|prompt]
+// Usage: node scripts/setup-outer.mjs [--start aa|main|v2|v3|prompt|luna|py|luna2|py2|reserve]
 import 'dotenv/config';
 
 const API = process.env.FLAGSMITH_API_URL.replace(/\/$/, '');
@@ -171,8 +171,16 @@ const xPy2 = await experiment(
   py2, 'official_control', [50], reachMetrics
 );
 
+// Round C of PROTOCOL_reach.md: a third small model, which wired 2 of 4 from today's page in the smoke check.
+const reserve = await feature('docs_variant_reserve', 'official_control', ['official_live_checklist'], "Third small model (gpt-reserve): Flagsmith's agent prompt with today's page vs with the checklist added");
+const xReserve = await experiment(
+  "Third small model: Flagsmith's prompt, today's page vs the page with the checklist",
+  "With Flagsmith's own coding-agent prompt, adding the wiring checklist to the Run an Experiment page makes a third small model (gpt-reserve) wire the experiment correctly more often, without lowering resilience or raising tokens.",
+  reserve, 'official_control', [50], reachMetrics
+);
+
 let started = null;
-const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt, luna: xLuna, py: xPy, luna2: xLuna2, py2: xPy2 }[startWhich] ?? null;
+const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt, luna: xLuna, py: xPy, luna2: xLuna2, py2: xPy2, reserve: xReserve }[startWhich] ?? null;
 if (target && target.status !== 'running') started = await api(`/environments/${ENV}/experiments/${target.id}/start/`, 'POST');
 
 console.log(JSON.stringify({
@@ -186,4 +194,5 @@ console.log(JSON.stringify({
   py: { id: xPy.id, status: started?.id === xPy.id ? started.status : xPy.status },
   luna2: { id: xLuna2.id, status: started?.id === xLuna2.id ? started.status : xLuna2.status },
   py2: { id: xPy2.id, status: started?.id === xPy2.id ? started.status : xPy2.status },
+  reserve: { id: xReserve.id, status: started?.id === xReserve.id ? started.status : xReserve.status },
 }, null, 2));
