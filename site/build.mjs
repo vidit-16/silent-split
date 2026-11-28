@@ -10,7 +10,7 @@ const N = JSON.parse(readFileSync(at('site/data/numbers.json'), 'utf8'));
 const show = JSON.parse(readFileSync(at('pilot/showcase/index.json'), 'utf8'));
 const OUT = at('site/dist');
 // The public repo, filled in when it is published (e.g. https://github.com/<user>/<repo>). Until then the links say so.
-const REPO = (process.env.SITE_REPO ?? '').replace(/\/$/, '');
+const REPO = (process.env.SITE_REPO ?? 'https://github.com/vidit-16/silent-split').replace(/\/$/, '');
 // PR_URL: the opened pull request to Flagsmith's docs, once it exists.
 const PR_URL = process.env.PR_URL ?? '';
 const gh = (path = '') => (REPO ? `${REPO}${path ? `/blob/main/${path}` : ''}` : '#repo-not-public-yet');

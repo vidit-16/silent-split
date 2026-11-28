@@ -5,8 +5,6 @@ The changed file is `upstream/run-an-experiment.mdx` (42 lines added, 2 changed;
 with the docs' Prettier settings: print width 120, prose wrap always, single quotes, tab width 4).
 `run-an-experiment.orig.mdx` is the page as of `141b97fe8b` (23 Nov 2026), the version every round tested against.
 
-Placeholder to fill before opening: `<REPO_URL>` (public link to this repository).
-
 ---
 
 **Title:** `docs(experimentation): Add a wiring checklist to Run an Experiment`
@@ -72,7 +70,7 @@ What Flagsmith's analysis says, per experiment:
   Page still served with Flagsmith down: 99.1% and 99.7% chance to be best. Apps that crashed or returned errors to visitors
   went from 0 to 4 (`gpt-6-luna`) and from 4 to 6 (`gpt-reserve`); we count that against the checklist.
 
-Protocols were committed before each round, and every run's code, diff and grade is in <REPO_URL>.
+Protocols were committed before each round, and every run's code, diff and grade is in https://github.com/vidit-16/silent-split.
 
 **Not in this diff: a stronger note for self-hosted setups.** Against a self-hosted Flagsmith, 6 of the 50 Node.js runs
 with the checklist sent no events: they passed the events URL under names the Node.js SDK doesn't read (`eventsUrl` in
