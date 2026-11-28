@@ -28,13 +28,16 @@
 // Every Flagsmith change goes through the official Flagsmith CLI (`flagsmith feature create`,
 // `flagsmith feature variant add`, `flagsmith api ...`), and each command is printed before it runs.
 //
-// The drafting is rule-based, from the fix library below; it does not call a model. It proposes
-// fixes only for failures seen in the runs, and the person decides what ships to the experiment.
+// The drafting is rule-based, from the fix library below. With `--agent <model> [--times N]`, a small model
+// also reads the runs and the SDK source in a sandbox and proposes up to three items with evidence
+// (loop/AGENT_REPLAY.md); those are listed in DRAFT.md for the person and never added on their own.
+// Either way the person decides what ships to the experiment.
 import 'dotenv/config';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { loadRuns, addedLines, failureKinds } from './lib/runs.mjs';
 import { fsCli, shown } from './lib/flagsmith-cli.mjs';
+import { buildInput, runAgent } from './lib/draft-agent.mjs';
 
 const args = Object.fromEntries(process.argv.slice(3).reduce((a, c, i, arr) => (c.startsWith('--') && a.push([c.slice(2), arr[i + 1]?.startsWith('--') ? true : arr[i + 1] ?? true]), a), []));
 const cmd = process.argv[2];
@@ -156,6 +159,25 @@ function draft() {
     next = docs.includes(marker) ? docs.replace(marker, block + marker) : block + docs;
   }
   mkdirSync(`loop/${name}`, { recursive: true });
+
+  // --agent <model>: also ask a small model, in the sandbox, for up to three items (loop/AGENT_REPLAY.md).
+  // Its proposals are listed for the person; they are not added to docs.md.
+  if (args.agent) {
+    const times = Number(args.times ?? 1);
+    const inputDir = `loop/${name}/agent-input`;
+    const built = buildInput(runs, docsFile, inputDir);
+    lines.push(`## Proposals from ${args.agent} (${times} run${times > 1 ? 's' : ''}, not added to docs.md)`, '',
+      `It read the page, ${built.runs} runs (${built.failed} failed) with their diffs and grader results, and the SDK source.`, '');
+    for (let k = 1; k <= times; k++) {
+      const res = runAgent(args.agent, inputDir, `loop/${name}/agent-${k}`);
+      lines.push(`### Run ${k} (${res.seconds} s)`, '');
+      if (!res.proposals?.length) lines.push(`No proposals written (exit code ${res.exit_code}). See \`loop/${name}/agent-${k}/codex.jsonl\`.`, '');
+      for (const p of res.proposals ?? []) {
+        lines.push(`- **${p.title}**: ${p.item}`, `  Failure: ${p.failure}`, `  Runs: ${(p.runs ?? []).map((x) => `\`${x}\``).join(', ')}`,
+          ...(p.code ?? []).slice(0, 3).map((c) => `  \`${String(c).trim().slice(0, 140)}\``), `  SDK checked: ${p.sdk_checked ?? 'not said'}`, '');
+      }
+    }
+  }
   writeFileSync(`loop/${name}/DRAFT.md`, lines.join('\n') + '\n');
   writeFileSync(`loop/${name}/docs.md`, next);
   writeFileSync(`loop/${name}/state.json`, JSON.stringify({ name, from: { tag, arm, docs: docsFile }, status: 'awaiting approval', proposed: proposals.map(([k]) => k) }, null, 2) + '\n');
