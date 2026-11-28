@@ -13,7 +13,20 @@
 //       writes the docs-server config, and creates (does not start) a Flagsmith experiment: the
 //       current version against the new one, with the same goal metric and guardrails.
 //
+//   node scripts/loop.mjs start --name <new version>
+//       Asks the person again, then starts the experiment. Agents are assigned from then on.
+//
+//   (the round runs: node pilot/run.mjs --flag ... --docs-server ...)
+//
+//   node scripts/loop.mjs ship --name <new version>
+//       Reads Flagsmith's results, applies the rule (chance to be best of at least 95%, no guardrail worse)
+//       and says ship or keep. The person types the name again, and the experiment is completed with the
+//       winner rolled out to everyone through the flag.
+//
 //   node scripts/loop.mjs status
+//
+// Every Flagsmith change goes through the official Flagsmith CLI (`flagsmith feature create`,
+// `flagsmith feature variant add`, `flagsmith api ...`), and each command is printed before it runs.
 //
 // The drafting is rule-based, from the fix library below; it does not call a model. It proposes
 // fixes only for failures seen in the runs, and the person decides what ships to the experiment.
@@ -21,6 +34,7 @@ import 'dotenv/config';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { loadRuns, addedLines, failureKinds } from './lib/runs.mjs';
+import { fsCli, shown } from './lib/flagsmith-cli.mjs';
 
 const args = Object.fromEntries(process.argv.slice(3).reduce((a, c, i, arr) => (c.startsWith('--') && a.push([c.slice(2), arr[i + 1]?.startsWith('--') ? true : arr[i + 1] ?? true]), a), []));
 const cmd = process.argv[2];
@@ -179,26 +193,20 @@ async function approve() {
   console.log(`  node pilot/run.mjs --flag ${flag} --docs-server http://localhost:4100 --min-per-arm 50 --expected-arms ${state.from.arm},${name} --tag ${name}`);
 }
 
+// Creates the flag, its variant and the experiment through the official Flagsmith CLI
+// (`flagsmith feature create`, `flagsmith feature variant add`, `flagsmith api`), printing each command.
 export async function createExperiment(flagName, control, variant) {
-  const API = process.env.FLAGSMITH_API_URL.replace(/\/$/, '');
-  const PROJECT = Number(process.env.FLAGSMITH_PROJECT_ID);
   const ENV = process.env.FLAGSMITH_ENVIRONMENT_KEY;
-  const H = { Authorization: `Api-Key ${process.env.FLAGSMITH_ADMIN_API_KEY}`, 'Content-Type': 'application/json' };
-  const api = async (p, method = 'GET', body) => {
-    const r = await fetch(API + p, { method, headers: H, body: body ? JSON.stringify(body) : undefined });
-    const t = await r.text();
-    if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${t}`);
-    return t ? JSON.parse(t) : null;
-  };
-  const list = (d) => (Array.isArray(d) ? d : d.results);
-  let f = list(await api(`/projects/${PROJECT}/features/?search=${flagName}`)).find((x) => x.name === flagName);
-  if (!f) f = await api(`/projects/${PROJECT}/features/`, 'POST', { name: flagName, initial_value: control, default_enabled: true, description: `Docs loop: ${control} vs ${variant}` });
-  const opts = list(await api(`/projects/${PROJECT}/features/${f.id}/mv-options/`));
-  const opt = opts.find((o) => o.key === variant) ?? await api(`/projects/${PROJECT}/features/${f.id}/mv-options/`, 'POST', {
-    type: 'unicode', string_value: variant, default_percentage_allocation: 0, key: variant, feature: f.id,
-  });
-  const metrics = Object.fromEntries(list(await api(`/environments/${ENV}/experiment-metrics/`)).map((m) => [m.name, m.id]));
-  return api(`/environments/${ENV}/experiments/`, 'POST', {
+  const run = (a, opts) => { console.log(`  $ ${shown(a)}`); return fsCli(a, opts); };
+  let f = fsCli(['feature', 'get', flagName, '--json'], { allowFail: true });
+  if (!f) f = run(['feature', 'create', flagName, '--value', control, '--enabled', '--description', `Docs loop: ${control} vs ${variant}`, '--json']);
+  let opt = (f.variants ?? []).find((o) => o.key === variant);
+  if (!opt) {
+    run(['feature', 'variant', 'add', flagName, '--value', variant, '--key', variant, '--weight', '0']);
+    opt = fsCli(['feature', 'get', flagName, '--json']).variants.find((o) => o.key === variant);
+  }
+  const metrics = Object.fromEntries(fsCli(['api', `api/v1/environments/${ENV}/experiment-metrics/`, '--jq', '[.results[]|{id,name}]']).map((m) => [m.name, m.id]));
+  return run(['api', `api/v1/environments/${ENV}/experiments/`, '-X', 'POST', '--input', '-'], { input: {
     feature: f.id,
     name: `Docs loop: ${control} vs ${variant}`,
     hypothesis: `The drafted version ${variant} wires correctly more often than ${control}, without lowering resilience or raising tokens.`,
@@ -214,7 +222,84 @@ export async function createExperiment(flagName, control, variant) {
       feature_state_value: { type: 'string', value: control },
       multivariate_feature_state_values: [{ multivariate_feature_option: opt.id, percentage_allocation: 50 }],
     },
-  });
+  } });
+}
+
+// ---------- start: a person starts the round's experiment ----------
+async function start() {
+  const { name } = args;
+  const state = readState(name, 'approved');
+  const ENV = process.env.FLAGSMITH_ENVIRONMENT_KEY;
+  if (!(await confirm(`Start Flagsmith experiment ${state.experiment} ("${state.from.arm}" against "${name}")? Agents will be assigned from now on.`, name))) return;
+  const cmd = ['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/start/`, '-X', 'POST'];
+  console.log(`  $ ${shown(cmd)}`);
+  fsCli(cmd);
+  Object.assign(state, { status: 'running', started_at: new Date().toISOString() });
+  writeFileSync(`loop/${name}/state.json`, JSON.stringify(state, null, 2) + '\n');
+  console.log(`Started. Serve the docs and run the agents:`);
+  console.log(`  node docs-server/server.mjs docs-server/experiments/${name}.json`);
+  console.log(`  node pilot/run.mjs --flag ${state.flag} --docs-server http://localhost:4100 --min-per-arm 50 --expected-arms ${state.from.arm},${name} --tag ${name}`);
+}
+
+// ---------- ship: read Flagsmith's verdict, apply the rule, a person completes the experiment ----------
+// The rule every round here registers: the new version ships only if Flagsmith gives wiring a chance to be
+// best of at least 95% and no guardrail's interval lies wholly on the wrong side of zero.
+async function ship() {
+  const { name } = args;
+  const state = readState(name, 'running');
+  const ENV = process.env.FLAGSMITH_ENVIRONMENT_KEY;
+  const res = fsCli(['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/results/`]);
+  const p = res?.results?.payload;
+  if (!p) throw new Error(`Flagsmith has no results for experiment ${state.experiment} yet`);
+  const names = Object.fromEntries(fsCli(['api', `api/v1/environments/${ENV}/experiment-metrics/`, '--jq', '[.results[]|{id,name}]']).map((m) => [m.id, m.name]));
+  const by = Object.fromEntries(p.metrics.map((m) => [names[m.metric_id], m]));
+  const inf = (m) => by[m]?.inference?.[name];
+  const pct = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
+  const w = inf('agent_wired_correctly');
+  const guard = [['agent_checks_passed', -1], ['agent_resilient', -1], ['agent_input_tokens', 1], ['agent_app_broken', 1]];
+  const breached = guard.filter(([m, bad]) => {
+    const i = inf(m);
+    if (i) return bad < 0 ? i.ci_high < 0 : i.ci_low > 0;
+    const v = by[m]?.variants;
+    if (!v) return false;
+    const rate = (x) => x.sum / x.n;
+    return bad * (rate(v[name]) - rate(v.control)) > 0;
+  }).map(([m]) => m);
+  const n = (m) => `${by[m]?.variants?.control?.sum ?? 0}/${by[m]?.variants?.control?.n ?? 0} vs ${by[m]?.variants?.[name]?.sum ?? 0}/${by[m]?.variants?.[name]?.n ?? 0}`;
+  console.log(`Flagsmith experiment ${state.experiment}, as of ${res.results.as_of}`);
+  console.log(`  wired correctly: ${n('agent_wired_correctly')}${w ? `, ${pct(w.lift)} (${pct(w.ci_low)} to ${pct(w.ci_high)}), chance to be best ${(w.chance_to_win * 100).toFixed(1)}%` : ', no verdict (fewer than 5 successes in a version)'}`);
+  console.log(`  guardrails worse: ${breached.length ? breached.join(', ') : 'none'}`);
+  const winner = Boolean(w && w.chance_to_win >= 0.95 && !breached.length);
+  console.log(winner ? `The rule says: ship "${name}".` : `The rule says: keep "${state.from.arm}"; "${name}" is tested, not shipped.`);
+  const rollout = winner ? name : state.from.arm;
+  if (!(await confirm(`Complete experiment ${state.experiment} and roll out "${rollout}" to everyone?`, name))) return;
+  const body = winner
+    ? { rollout_decision: 'variant', rollout_variant: fsCli(['feature', 'get', state.flag, '--json']).variants.find((o) => o.key === name).id }
+    : { rollout_decision: 'control' };
+  const cmd = ['api', `api/v1/environments/${ENV}/experiments/${state.experiment}/complete/`, '-X', 'POST', '--input', '-'];
+  console.log(`  $ ${shown(cmd)}   (body ${JSON.stringify(body)})`);
+  fsCli(cmd, { input: body });
+  Object.assign(state, { status: winner ? 'shipped' : 'tested, not shipped', completed_at: new Date().toISOString(), rolled_out: rollout });
+  writeFileSync(`loop/${name}/state.json`, JSON.stringify(state, null, 2) + '\n');
+  console.log(`Completed. "${rollout}" now serves everyone through ${state.flag}.`);
+}
+
+function readState(name, want) {
+  if (!name || !existsSync(`loop/${name}/state.json`)) throw new Error('needs --name of an existing draft');
+  const state = JSON.parse(readFileSync(`loop/${name}/state.json`, 'utf8'));
+  if (state.status !== want) throw new Error(`"${name}" is ${state.status}, not ${want}`);
+  return state;
+}
+
+// Every change to Flagsmith waits for a person at a terminal to type the version name.
+async function confirm(question, name) {
+  if (!process.stdin.isTTY) throw new Error('this step must be run by a person at a terminal');
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  console.log(question);
+  const typed = await rl.question('Type the version name to go ahead, or anything else to cancel: ');
+  rl.close();
+  if (typed.trim() !== name) { console.log('Cancelled. Nothing changed.'); return false; }
+  return true;
 }
 
 // ---------- status ----------
@@ -230,8 +315,10 @@ function status() {
 try {
   if (cmd === 'draft') draft();
   else if (cmd === 'approve') await approve();
+  else if (cmd === 'start') await start();
+  else if (cmd === 'ship') await ship();
   else if (cmd === 'status') status();
-  else console.log('Usage: node scripts/loop.mjs draft|approve|status (see the top of this file)');
+  else console.log('Usage: node scripts/loop.mjs draft|approve|start|ship|status (see the top of this file)');
 } catch (e) {
   console.error(`loop: ${e.message}`);
   process.exit(1);
