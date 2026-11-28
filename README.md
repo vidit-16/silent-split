@@ -4,9 +4,12 @@
 
 **We A/B tested the docs that teach A/B testing, using the product they document.**
 
-Coding agents given Flagsmith's experiment docs wire A/B tests that look fine and measure nothing.
-A six-item checklist added to the page takes small models most of the way. Flagsmith Experimentation
-decides which docs each agent reads, gives the verdict, and the winner ships by changing a flag.
+With Flagsmith's own coding-agent prompt and today's docs page, a small model (`gpt-5.4-mini`) wired 0 of
+64 A/B tests correctly: the apps looked fine and measured nothing. A six-item checklist added to the page
+took it to 33 of 50, and on a Python app from 3 of 48 to 39 of 62. Newer small models already wire from
+today's page; for them the checklist's gain is apps that keep working when Flagsmith is down. Flagsmith
+Experimentation decides which docs each agent reads and gives the verdict, and the winner ships by
+completing the experiment.
 
 Built for Toggle Wars (Flagsmith × WeMakeDevs, November 2026): Track 01, Test Something Real, and
 Track 02, through the loop that drafts each next version for a person to approve.
@@ -20,13 +23,14 @@ out through the flag.
 
 | Flagsmith feature | What it does here |
 |---|---|
-| Multivariate flag per round (`docs_variant`, `_v2`, `_v3`, `_prompt`, `_official_live_v4`) | Picks which docs version each agent run reads |
+| Multivariate flag per round (`docs_variant`, `_v2`, `_v3`, `_prompt`, `_official_live_v4`, `_luna2`, `_py2`, `_reserve`) | Picks which docs version each agent run reads |
 | Identities | Every agent run is an identity, so the split is Flagsmith's |
 | Docs server (`docs-server/`) | Asks Flagsmith for the run's identity and serves the matching page, as a docs site would |
 | Experiments with a hypothesis, primary metric and guardrails | One per round, set before its first run |
 | Events (exposures and outcomes) | Recorded per run after grading: wired correctly, checks passed (a mean), input tokens (lower is better), app broken, still renders when Flagsmith is down |
 | Bayesian results | The verdict for each round, including when it withholds one (fewer than 5 successes) |
 | Completing an experiment | Rolls the winning version out to everyone through the flag |
+| Flagsmith CLI (`@flagsmith/cli`) | The loop creates, starts, reads and completes experiments with `flagsmith feature create`, `feature variant add` and `flagsmith api`, printing each command |
 | Two referee experiments | Flagsmith judging an agent's broken app and a fixed one through 200 visitors each (`pilot/referee/`) |
 
 ## Setup: test your own version of the page
@@ -63,14 +67,32 @@ Flagsmith's experiment page shows the verdict once each version has 50 runs.
 
 ## What we found
 
-A small coding model (`gpt-5.4-mini` through Codex CLI) was asked to add a Flagsmith experiment to a
-small Express app. Each app was then run with 20 scripted visitors, and what reached Flagsmith decided
-the outcome.
+A coding agent (Codex CLI) was asked to add a Flagsmith experiment to a small app. Each app was then run
+with 20 scripted visitors, and what reached Flagsmith decided the outcome.
+
+| Round (Flagsmith experiment) | Model, app | Today's page | With the checklist | Reading |
+|---|---|---|---|---|
+| Flagsmith's prompt (7) | `gpt-5.4-mini`, Node.js | 0 of 64 | 33 of 50 | No verdict on wiring (0 successes); checks passed +180.4% |
+| Flagsmith's prompt, Python (17) | `gpt-5.4-mini`, Flask | 3 of 48 | 39 of 62 | No verdict: the run cap stopped today's page at 48 |
+| Flagsmith's prompt (16) | `gpt-6-luna`, Node.js | 45 of 51 | 59 of 71 | Wiring: no significant change (20%). Still works with Flagsmith down: 7 → 65 (99.1%) |
+| Flagsmith's prompt (18) | `gpt-reserve`, Node.js | 33 of 50 | 41 of 55 | Wiring: 81.2%, under 95%. Still works with Flagsmith down: 13 → 46 (99.7%) |
+| First experiment (4) | `gpt-5.4-mini`, Node.js, shorter task | 1 of 50 | 54 of 54 | Node.js part alone: 2 of 70 |
+
+Percentages are Flagsmith's chance to be best for the checklist.
 
 - **Flagsmith's own coding-agent prompt** with today's Run an Experiment page: 0 of 64 wired. With the
   checklist added and every SDK tab kept: 33 of 50. Flagsmith: checks passed +180.4% (+135.9% to
   +225.0%); no verdict on wiring, because today's page never succeeded. Pre-registered in
   `pilot/official/PROTOCOL.md` before the first run.
+- **The same round on a Python app** (Flask, Python SDK, the checklist written for it): 3 of 48 against 39
+  of 62. Flagsmith gives no verdict: the 115-run cap stopped today's page at 48. Still works with Flagsmith
+  down: 3 → 51. The Python checklist's wording was fixed once, after a first attempt crashed every app on
+  two imports (`pilot/official/PROTOCOL_reach.md`, Amendment 1).
+- **On two newer small models**, today's page already works: `gpt-6-luna` 45 of 51, `gpt-reserve` 33 of
+  50. The checklist didn't change wiring significantly (59 of 71, 41 of 55), and it broke a few more apps
+  (0 → 4, 4 → 6), which counts against it under our rule. But apps built from today's page mostly fell over
+  when Flagsmith was unreachable, and the checklist fixed that: 7 → 65 of 71 and 13 → 46 of 55, with
+  Flagsmith giving it 99.1% and 99.7% (`pilot/official/RESULTS_reach.md`).
 
 The first experiment, with a shorter task of our own, 50 runs on today's page:
 
@@ -87,24 +109,39 @@ The first experiment, with a shorter task of our own, 50 runs on today's page:
   version rolled out to every reader.
 - **A fourth version** (adds the events URL for self-hosted Flagsmith), Flagsmith experiment 11, against
   the checklist on the full page with Flagsmith's prompt, 28 Nov: 40 of 51 wired against 34 of 51. Flagsmith
-  gives it an 88.6% chance to win, under the 95% the rule in `pilot/official/PROTOCOL_v4.md` set before the
+  gives it an 88.6% chance to be best, under the 95% the rule in `pilot/official/PROTOCOL_v4.md` set before the
   run, so it was tested, not shipped, and the experiment was completed with v3 kept
   (`pilot/official/RESULTS_v4.md`). Its new item fixed the failure it targeted (events never reaching
   Flagsmith, 6 runs to 1), while identity mistakes rose from 1 to 6. At 51 runs a version only a gain of
   about 25 points would clear 95% reliably; a proper test of v4 needs about 200 runs a version.
-- **A frontier model** (`gpt-6.2-sol`) wired 19 of 20 from today's page on its own, using about twice the
-  input tokens. This is mostly a small-model problem.
+- **A frontier model** (`gpt-6.2-sol`) wired 19 of 20 from today's page on its own, on the shorter task,
+  using about twice the input tokens.
 
 Every number on the site is generated from the run files and Flagsmith's API (`scripts/numbers.mjs`);
-the figures above are as of 28 Nov 2026. 731 graded runs in all, each one browsable in the run explorer.
+the figures above are as of 28 Nov 2026. 1,092 graded runs in all, each one browsable in the run explorer;
+24 of them are from two first attempts that were stopped and are never used in a result.
 
 ## The loop
 
-`scripts/loop.mjs` turns a finished round into a draft of the next docs version: it groups the failed
-runs, proposes one checklist item per common failure with the agents' own code as evidence, and waits
-for a person to approve it at a terminal. Approving creates the Flagsmith experiment. See `loop/README.md`
-for what it proposed on our own history and on the latest rounds. Its draft from v4's failures
-(`loop/official_live_v5/`) only repeats items v4 already has, so it was not approved or run.
+`scripts/loop.mjs` turns a finished round into a draft of the next docs version, and every change it
+makes in Flagsmith waits for a person to type the version name at a terminal.
+
+| Step | What it does | Flagsmith CLI it runs |
+|---|---|---|
+| `draft` | Groups the failed runs by cause and proposes one checklist item per common failure, with the agents' own code as evidence | none |
+| `approve` | A person types the name; creates the flag, its variant and the experiment | `flagsmith feature create`, `flagsmith feature variant add`, `flagsmith api …/experiments/ -X POST` |
+| `start` | A person types the name; starts it | `flagsmith api …/experiments/<id>/start/ -X POST` |
+| `ship` | Reads Flagsmith's results, applies the rule set before the round (chance to be best ≥95%, no guardrail worse); a person types the name; completes it | `flagsmith api …/results/`, `flagsmith api …/complete/ -X POST` |
+
+What it saves is the sorting: v4's 17 failed runs, grouped with their code, in under a second. It didn't
+write v4: a person dropped its three proposals as repeats and added the biggest fix by hand (the events
+URL), between the draft commit at 15:36 and approval at 20:54 on 27 Nov. Its v5 draft only repeats v4, so
+it was not approved or run.
+
+We also tested whether a small model could do the drafting (`draft --agent gpt-6-luna`), registered first
+in `loop/AGENT_REPLAY.md`. Given v4's runs, their code and the SDK source, it didn't find the events-URL
+fix in any of three runs, and its one proposal (render `flag.variant`) contradicts the SDK. That's why a
+person reads every proposal before anything reaches Flagsmith. See `loop/README.md` for the rest.
 
 ## What's in the repo
 
@@ -113,24 +150,27 @@ for what it proposed on our own history and on the latest rounds. Its draft from
 | `pilot/run.mjs` | The runner: asks Flagsmith (or the docs server) which docs a run gets, runs the agent in a sandbox, grades it, records exposure and outcomes |
 | `pilot/grade.mjs` | The grader: runs the agent's app, sends 20 scripted visitors, checks what reached Flagsmith, plus a held-out "Flagsmith is down" check |
 | `pilot/docs/` | Every docs version the agents read |
-| `pilot/RESULTS.md`, `pilot/official/` | Results and protocols per round |
+| `pilot/RESULTS.md`, `pilot/official/` | Results and protocols per round (`RESULTS_reach.md`: Python and two more models) |
 | `docs-server/` | The flag-driven docs server |
-| `scripts/loop.mjs` | Draft and approve the next docs version |
+| `scripts/loop.mjs`, `scripts/lib/` | The loop: draft, approve, start, ship, through the Flagsmith CLI |
 | `scripts/numbers.mjs` | Every number on the site, from run files and Flagsmith's API |
-| `upstream/` | The checklist as a change to Flagsmith's docs, drafted as a pull request (not yet opened) |
+| `upstream/` | The checklist as a change to Flagsmith's docs, SDK-neutral with the SDK lines in each tab, drafted as a pull request |
 | `site/` | The site: the story page and the run explorer |
 
 ## Built and not built
 
-Built and used: the runner, grader, docs server, loop (draft and approve), the site, the referee
-experiments, the upstream change. Not done: other agents (Gemini CLI was set up, but every run hit its
+Built and used: the runner, grader, docs server, loop (draft, approve, start, ship, through the Flagsmith
+CLI), the model-assisted draft and its replay, a Python sandbox and grader, the site, the referee
+experiments, the upstream change. Quick 4-run checks (not counted, never sent to Flagsmith): `gpt-5.6-luna`
+wired 4 of 4 and `gpt-5.6-terra` 3 of 4 from today's page. Not done: other agents (Gemini CLI was set up, but every run hit its
 free quota and none counted) and open-weights models (no GPU, and free hosted tiers are far smaller than
 one agent run).
 
 ## Limits
 
-One task, one app, Node.js only. One small model and one frontier model, through one agent, Codex CLI.
-The agents had no internet. Visitors are scripted. Runs cut short by usage limits never counted and never
+One task, one small app in each of two languages. Four models through one agent, Codex CLI; one of them
+failed on wiring. The Python round has no Flagsmith verdict. The frontier model ran an earlier, shorter
+task. The agents had no internet, and some stopped at sandbox steps that failed (no `curl`). Visitors are scripted. Runs cut short by usage limits never counted and never
 reached Flagsmith.
 
 Flagsmith docs excerpts © Flagsmith, BSD-3-Clause.
