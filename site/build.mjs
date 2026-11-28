@@ -93,7 +93,7 @@ await flagsmith.<mark>identify</mark>('user_42');</pre>
 <pre>flagsmith.trackEvent('purchase', { identifier: <mark>'user_42'</mark>, value: 99.5 });</pre>
 <h4>Troubleshooting</h4>
 <p>No results yet? Check that events are enabled, that the identifier matches between flags and events, and that the metric's event name is spelled the same.</p>
-<p class="pin" id="pin-missing">&nbsp;</p>
+<p class="pin" id="pin-missing"><span class="tag">Missing: what to do when Flagsmith can't be reached</span></p>
 <p class="credit">Excerpts of docs.flagsmith.com/experimentation/run-an-experiment as converted for the agents on 24 Nov 2026. © Flagsmith, BSD-3-Clause.</p>`;
 
 // ---------- page ----------

@@ -20,10 +20,10 @@
   --font-code: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; /* taste-skill-ignore: literal code only (identities, diffs) */
 
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
-  --step-display: clamp(3.25rem, 1.2rem + 5.2vw, 5.5rem);
+  --step-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --step-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+  --step-head: clamp(1.875rem, 1.2rem + 2.8vw, 3.5rem);
+  --step-display: clamp(3rem, 1.1rem + 4.6vw, 4.75rem);
 
   --margin: clamp(1.25rem, 2.8vw, 2.5rem);
   --gutter: clamp(1rem, 2vw, 2rem);
@@ -69,7 +69,7 @@ p + p { margin-top: 0.9em; }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
 .section { padding-top: var(--section); }
 
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.4rem; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease; }
 .button:active { transform: scale(0.97); }
 .button.quiet { background: var(--raised); color: var(--ink); }
 .link { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); transition: text-decoration-color var(--t-hover) ease; }
@@ -142,15 +142,15 @@ p + p { margin-top: 0.9em; }
 
 /* ---------- the idea: pinned fragment, changing state ---------- */
 .pinned { align-items: start; }
-.pinned .steps { grid-column: 1 / span 5; }
+.pinned .steps { grid-column: 1 / span 5; padding-bottom: 15vh; }
 .idea-head { font-size: var(--step-head); }
 .idea-intro { margin-top: 20px; max-width: 52ch; }
 .pinned .step { min-height: 55vh; display: flex; flex-direction: column; justify-content: center; }
 .pinned .step p:first-child { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--muted); max-width: 22ch; transition: color 300ms ease; }
 .pinned .step.active p:first-child { color: var(--ink); }
 .pinned .step p + p { font-size: 1rem; margin-top: 14px; max-width: 40ch; }
-.pinned .holder { grid-column: 7 / span 6; position: sticky; top: 14vh; }
-.pinned .board { background: var(--raised); padding: 48px; min-height: 600px; }
+.pinned .holder { grid-column: 7 / span 6; position: sticky; top: max(24px, calc(50vh - 300px)); }
+.pinned .board { background: var(--raised); padding: 48px; min-height: 600px; display: flex; flex-direction: column; justify-content: center; }
 .pinned .state { display: none; }
 .pinned .state.on { display: block; }
 
@@ -191,9 +191,9 @@ p + p { margin-top: 0.9em; }
 .exhibit .notes h2 { margin-bottom: 24px; }
 .exhibit .notes .intro-copy { margin-bottom: 48px; color: var(--muted); max-width: 44ch; }
 .note { padding: 22px 0 26px; }
-.note strong { display: block; color: var(--bad); font-family: var(--font-display); font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); letter-spacing: -0.04em; line-height: 1; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.note strong { display: block; color: var(--bad); font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); letter-spacing: -0.04em; line-height: 1; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .note p { max-width: 44ch; }
-.page { grid-column: 7 / span 6; background: #f5f7fa; color: #1b2230; font-size: 14px; line-height: 1.55; padding: 32px 36px; max-height: 1180px; overflow: hidden; position: relative; border-radius: 6px; }
+.page { grid-column: 7 / span 6; background: #f5f7fa; color: #1b2230; font-size: 14px; line-height: 1.55; padding: 32px 36px 132px; max-height: 1180px; overflow: hidden; position: relative; border-radius: 6px; }
 .page h3, .page h4 { font-family: var(--font-text); letter-spacing: 0; color: #0b1220; line-height: 1.3; }
 .page h3 { font-size: 22px; margin: 0 0 10px; }
 .page h4 { font-size: 15px; margin: 22px 0 8px; }
@@ -201,11 +201,11 @@ p + p { margin-top: 0.9em; }
 .page .tabs { display: flex; gap: 2px; flex-wrap: wrap; margin: 10px 0; }
 .page .tabs span { padding: 5px 10px; background: #e3e8ef; font-size: 13px; }
 .page .tabs span.on { background: #fff; box-shadow: inset 0 -2px 0 #2b6fd6; } /* taste-skill-ignore: data-ui fragment, the docs page's own tab underline */
-.page pre { background: #0f1420; color: #d7deea; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; margin: 8px 0; white-space: pre; overflow: hidden; border-radius: 4px; }
+.page pre { background: #0f1420; color: #d7deea; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 4px; }
 .page mark { background: #ffe58a; color: #0b1220; padding: 0 2px; }
 .page .pin { position: relative; outline: 2px solid #2b6fd6; outline-offset: 4px; }
 .page .tag { display: inline-block; background: #2b6fd6; color: #fff; font-size: 12px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
-.page::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #f5f7fa; opacity: 0.92; }
+.page::after { content: ''; position: absolute; left: 0; right: 0; bottom: 64px; height: 56px; background: linear-gradient(to bottom, rgba(245, 247, 250, 0), #f5f7fa); }
 .page .credit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; color: #4a5262; font-size: 13px; background: #f5f7fa; padding: 14px 36px 18px; margin: 0; }
 
 /* ---------- the fix: comparison set as text ---------- */
@@ -314,6 +314,7 @@ p + p { margin-top: 0.9em; }
 .fs .lead { margin-top: 20px; max-width: 52ch; }
 .trio { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px var(--gutter); align-items: start; }
 .trio figure:first-child { grid-column: 1 / -1; }
+.trio figure:first-child .crop { max-width: 980px; }
 .trio .crop { overflow: hidden; border-radius: 6px; }
 .trio img { width: 100%; height: auto; background: transparent; }
 .trio figcaption { margin-top: 14px; font-size: 16px; max-width: 40ch; }
@@ -403,6 +404,7 @@ p + p { margin-top: 0.9em; }
 
   .grid { display: block; }
   .pinned .holder { position: static; margin: 32px calc(var(--margin) * -1) 0; }
+  .pinned .steps { padding-bottom: 0; }
   .pinned .board { padding: 16px; min-height: 0; }
   .pinned .state { display: block; }
   .pinned .state + .state { margin-top: 16px; }
@@ -417,7 +419,7 @@ p + p { margin-top: 0.9em; }
   .split h2 .a, .split h2 .b { position: static; display: inline; color: var(--ink); }
 
   .exhibit .notes, .page { grid-column: auto; }
-  .page { margin-top: 32px; padding: 20px; max-height: 1100px; }
+  .page { margin-top: 32px; padding: 20px 20px 136px; max-height: none; }
   .page pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
   .page .credit { padding-inline: 20px; }
 
