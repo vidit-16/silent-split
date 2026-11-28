@@ -1,15 +1,15 @@
 # Upstream PR draft (not opened)
 
 Target: `Flagsmith/flagsmith`, branch `main`, one file: `docs/docs/experimentation/run-an-experiment.mdx`.
-The changed file is `upstream/run-an-experiment.mdx` (25 lines added, nothing else touched; passes the
-repo's `prettier@3.4.2 --check`). `run-an-experiment.orig.mdx` is the page as of `141b97fe8b`
-(23 Nov 2026), the version every round tested against.
+The changed file is `upstream/run-an-experiment.mdx` (37 lines added, 2 changed; passes `prettier@3.4.2 --check`
+with the docs' Prettier settings: print width 120, prose wrap always, single quotes, tab width 4).
+`run-an-experiment.orig.mdx` is the page as of `141b97fe8b` (23 Nov 2026), the version every round tested against.
 
-Placeholder to fill before opening: `{{repo}}` (public link to this repository).
+Placeholder to fill before opening: `<REPO_URL>` (public link to this repository).
 
 ---
 
-**Title:** `docs(experimentation): Prevent silently invalid experiments with a wiring checklist`
+**Title:** `docs(experimentation): Add a wiring checklist to Run an Experiment`
 
 ---
 
@@ -20,63 +20,69 @@ Placeholder to fill before opening: `{{repo}}` (public link to this repository).
 
 ## Changes
 
-When a coding agent wires up an experiment from "Run an experiment", the most common outcome is an app that
-works, records exposures and conversions, and produces results that mean nothing: every visitor gets the same
-identifier (`user_42` from the examples, or the server's IP), or a new one per request. Nothing throws, so
-neither the agent nor the developer notices.
+- Add a six-item "Wiring checklist" before "Instrument your application". It says what to do, without SDK code: one
+  stable identifier per visitor (and how to check it), get the experiment flag for that identifier where the variation
+  is shown, track conversions with the same identifier, one client created at startup with events enabled (and the
+  events URL when self-hosting), close or flush on shutdown, and a timeout plus a default value so the page still
+  renders when Flagsmith is down.
+- Under "Initialise", the Node.js and Python examples gain a request timeout and a default flag handler that returns the
+  control value, with the imports they need. The Node.js tab adds one line saying the events URL is read only from
+  `eventProcessorConfig.eventsApiUrl`; the Python tab adds one line saying `event_processor_config` takes an
+  `EventProcessorConfig` (not a `dict`) and that `DefaultFlag` comes from `flagsmith.models`.
+- Nothing else changes. The other tabs and examples are as they were.
 
-- Add a six-item "Wiring checklist" before "Instrument your application": a stable identifier per visitor and how
-  to check it, where to record exposures and conversions, one client with events enabled, flushing on shutdown, and
-  falling back to the control value when Flagsmith is unreachable.
-- Every SDK tab and example is left as it is.
-
-Review effort: 1/5 (docs only, one inserted section).
+Why: when a small coding model wires up an experiment from this page, the result usually runs and sends events but the
+results are meaningless. With Flagsmith's own coding-agent prompt pointing at today's page, 0 of 64 runs were wired
+correctly (details below). Of the 39 that looked fine, 17 used the IP address as the identity, 11 a fixed identifier,
+and 3 a new identity per request. Nothing throws, so neither the agent nor the developer notices.
 
 ## How did you test this code?
 
-Docs only. I A/B tested the page itself on coding agents, using Flagsmith Experimentation to assign each agent run a
-version of the docs and to analyse the results. Each run: a fresh sandbox with a small Node.js app, an agent (Codex
-CLI, `gpt-5.4-mini`) told to add an experiment, then a grader that sends 20 scripted visitors through the app and
-checks what reached Flagsmith. "Wired correctly" means each visitor got their own stable identity with an exposure,
-and conversions were attributed to the right visitor.
+Docs only. I A/B tested the page on coding agents, using Flagsmith Experimentation to assign each run a version of the
+page and to analyse the results. Each run: a fresh sandbox with a small web app, Codex CLI with a small model, given
+Flagsmith's "Set up an experiment with a coding agent" prompt unchanged and pointed at the page; then a grader sends 20
+scripted visitors through the app against a self-hosted Flagsmith and checks what arrived. "Wired correctly" means each
+visitor got their own stable identity with an exposure, and conversions were attributed to the right visitor. A
+separate check stops Flagsmith and requests the page again.
 
-**With Flagsmith's own "Set up an experiment with a coding agent" prompt**, unchanged, pointing at this page:
+| Model, app | Page | Runs | Wired correctly | Page still served with Flagsmith down |
+| --- | --- | --- | --- | --- |
+| `gpt-5.4-mini`, Node.js | Today's page | 64 | 0 | 9 |
+| | + checklist (Node.js calls inline) | 50 | 33 | 42 |
+| `gpt-5.4-mini`, Python (Flask) | Today's page | 48 | 3 | 3 |
+| | + checklist (Python calls inline) | 62 | 39 | 51 |
+| `gpt-6-luna`, Node.js | Today's page | 51 | 45 | 7 |
+| | + checklist (Node.js calls inline) | 71 | 59 | 65 |
+| `gpt-reserve`, Node.js | Today's page | 50 | 33 | 13 |
+| | + checklist (Node.js calls inline) | 55 | 41 | 46 |
 
-| Page | Runs | Wired correctly | Still serves the page when Flagsmith is down |
-| --- | --- | --- | --- |
-| Today's page | 64 | 0 (0–6%) | 9 |
-| Today's page + this checklist (this PR) | 50 | 33 (52–78%) | 42 |
+What Flagsmith's analysis says, per experiment:
 
-Of the 39 runs on today's page that looked fine, 17 used the IP address as the identity, 11 an identifier the agent
-made up, and 3 a new identity per request. 16 others called browser-SDK methods that don't exist in
-`flagsmith-nodejs`. Flagsmith's analysis (experiment with these two arms): checks passed +180% (interval +136% to
-+225%); "still serves the page when Flagsmith is down" +497% (+125% to +869%, chance to win 99.6%); input tokens
-+2.8% (−8.9% to +14.4%), not a clear change. On the primary metric it gives no verdict, because today's page had no
-successes and it needs at least five per arm.
+- `gpt-5.4-mini`, Node.js (experiment 7): no verdict on wiring, because today's page had no successes and it needs at
+  least five per arm. Checks passed +180.4%.
+- `gpt-5.4-mini`, Python (experiment 17): no verdict, because the run cap stopped the control arm at 48 runs. Fisher's
+  exact test on wiring gives p = 2.6e-10; that is descriptive only.
+- `gpt-6-luna` (experiment 16) and `gpt-reserve` (experiment 18) already wire from today's page. Wiring: no significant
+  change for `gpt-6-luna` (20% chance to be best); 81.2% for `gpt-reserve`, below the 95% bar we set before running.
+  Page still served with Flagsmith down: 99.1% and 99.7% chance to be best. Apps that crashed or returned errors to visitors
+  went from 0 to 4 (`gpt-6-luna`) and from 4 to 6 (`gpt-reserve`); we count that against the checklist.
 
-This isn't a full fix: with every SDK tab kept, 17 of 50 runs still failed, against 4 of 52 when the page shows only
-the Node.js SDK.
+Protocols were committed before each round, and every run's code, diff and grade is in <REPO_URL>.
 
-**The checklist itself** came out of earlier rounds with a shorter task and a Node-only cut of this page, each
-analysed by Flagsmith Experimentation. The final round compared this version with the first five-item checklist: it
-kept the wiring rate (48/52 vs 59/70, lift +9.5%, interval −4.6% to +23.7%) and raised "still serves the page when
-Flagsmith is down" from 13/70 to 52/52 (lift +438%, chance to win 99.9%), from the self-check in item 1 and item 6.
+**Not in this diff: a stronger note for self-hosted setups.** Against a self-hosted Flagsmith, 6 of the 50 Node.js runs
+with the checklist sent no events: they passed the events URL under names the Node.js SDK doesn't read (`eventsUrl` in
+4, `analyticsUrl`, `environmentUrls.events`), so events went to the default host. A follow-up round added a checklist
+item naming `eventProcessorConfig.eventsApiUrl`: runs with no events went from 6 of 51 to 1 of 51, but wiring overall
+(40/51 vs 34/51, 88.6% chance to be best) didn't clear the 95% bar, so that item is not here. This PR only points item 4
+at the SDK tab and adds the one-line note in the Node.js tab.
 
-Protocols were committed before each round, and every run's code, diff and grade is in {{repo}}.
+**Limits:**
 
-**Not in this diff: a note for self-hosted setups.** The examples show the events URL only as a commented-out
-`eventProcessorConfig: { eventsApiUrl }` line under "Self-hosted only". Against a self-hosted Flagsmith, 6 of the 50
-runs with this checklist passed it under names the Node.js SDK doesn't read (`eventsUrl`, `analyticsUrl`,
-`environmentUrls.events`), so events went to the default host and never arrived. A follow-up round compared this
-checklist with one that adds an item naming the exact option: runs with no events went from 6 of 51 to 1 of 51. The round as a whole
-(40/51 vs 34/51 wired, chance to win 88.6%) didn't clear the 95% bar we set before running it, so that item is not
-part of this PR. If it's useful, a one-line note after the snippet could say that the SDK reads the events URL only
-from `eventProcessorConfig.eventsApiUrl`.
-
-**Limits worth knowing before merging:**
-
-- Only Node.js apps and one small model were tested. A frontier model (`gpt-6.2-sol`) wired 19 of 20 correctly on
-  today's page, so this mostly helps smaller models and the developers using them.
-- Items 1, 4, 5 and 6 name `flagsmith-nodejs` APIs. If you'd rather have them per SDK under the existing tabs, or
-  replace `user_42` in the examples instead of warning about it, I'm happy to rework it, though those versions are
-  untested.
+- The tested checklist named SDK calls inline (Node.js or Python). This version, rewritten to be SDK-neutral with the
+  calls moved into the tabs as reviewers asked, has not been re-run.
+- Small models only, one agent harness (Codex CLI), one small app per language, scripted visitors, a self-hosted
+  Flagsmith (so the events URL matters more than on Cloud). A frontier model (`gpt-6.2-sol`) wired 19 of 20 from
+  today's page, on a shorter task than Flagsmith's prompt.
+- In 4-run checks (not counted), `gpt-5.6-luna` wired 4 of 4 and `gpt-5.6-terra` 3 of 4 from today's page. Gemini CLI
+  was set up, but every run hit its free quota, so none counted.
+- Even with the checklist, 17 of 50 `gpt-5.4-mini` Node.js runs still failed.
