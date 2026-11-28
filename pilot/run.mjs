@@ -26,6 +26,8 @@ const parallel = Number(args.parallel ?? 2);
 const tag = args.tag ?? 'pilot';
 // --agent gemini: Gemini CLI in the toggle-agent-gemini image (API key GEMINI_API_KEY); default Codex CLI.
 const agent = args.agent ?? 'codex';
+// --lang py: the Flask copy of the app, in the Python sandbox (pilot/Dockerfile.py), with the Python task.
+const lang = args.lang ?? 'node';
 // --provider openrouter: Codex CLI with an open model via OpenRouter. Only free (`:free`) models are
 // allowed, so these runs can never spend the account's credits.
 const provider = args.provider ?? null;
@@ -134,7 +136,7 @@ async function oneRun(arm, i, identity, servedDocs) {
     doc = path.join(out, 'served-docs.md');
     writeFileSync(doc, servedDocs);
   }
-  const task = official ? ['-v', `${path.join(root, 'official', 'TASK_official.md')}:/variant/task.md:ro`] : [];
+  const task = official ? ['-v', `${path.join(root, 'official', lang === 'py' ? 'TASK_official_py.md' : 'TASK_official.md')}:/variant/task.md:ro`] : [];
   const t0 = Date.now();
   // --auth chatgpt: use the host's Codex ChatGPT login (mounted read-only) instead of API credits.
   const auth = agent === 'gemini' ? ['-e', 'GEMINI_API_KEY']
@@ -149,7 +151,7 @@ async function oneRun(arm, i, identity, servedDocs) {
       '-v', `${doc}:/variant/doc.md:ro`,
       ...task,
       '-v', `${out}:/out`,
-      ...(agent === 'gemini' ? ['toggle-agent-gemini', 'agent-entry-gemini'] : ['toggle-agent', 'agent-entry']),
+      ...(agent === 'gemini' ? ['toggle-agent-gemini', 'agent-entry-gemini'] : [lang === 'py' ? 'toggle-agent-py' : 'toggle-agent', 'agent-entry']),
     ], { timeout: 20 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
   } catch (e) {
     writeFileSync(path.join(out, 'runner-error.txt'), String(e?.stderr || e));
@@ -202,7 +204,7 @@ async function finalize(runId, arm, out, agentSeconds) {
 
   let g;
   try {
-    if (existsSync(path.join(out, 'workspace', 'package.json'))) g = await grade(path.join(out, 'workspace'));
+    if (['package.json', 'app.py'].some((f) => existsSync(path.join(out, 'workspace', f)))) g = await grade(path.join(out, 'workspace'));
     else g = { wired_correctly: false, checks_passed: 0, checks_total: 6, checks: { app_runs: false }, notes: { error: 'no workspace' } };
   } catch (e) {
     g = { wired_correctly: false, checks_passed: 0, checks_total: 6, checks: { app_runs: false }, notes: { grader_error: String(e) } };

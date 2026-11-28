@@ -135,8 +135,30 @@ const xPrompt = await experiment(
   ]
 );
 
+// Does it carry over? The official round again, on a second small model and on a Python app.
+// Protocol: pilot/official/PROTOCOL_reach.md.
+const reachMetrics = [
+  { metric: m.wired.id, expected_direction: 'increase' },
+  { metric: m.checks.id, expected_direction: 'increase' },
+  { metric: m.resilient.id, expected_direction: 'not_decrease' },
+  { metric: m.tokens.id, expected_direction: 'not_increase' },
+  { metric: m.broken.id, expected_direction: 'not_increase' },
+];
+const luna = await feature('docs_variant_luna', 'official_control', ['official_live_checklist'], 'Second small model (gpt-6-luna): Flagsmith\'s agent prompt with today\'s page vs with the checklist added');
+const xLuna = await experiment(
+  "Second small model: Flagsmith's prompt, today's page vs the page with the checklist",
+  "With Flagsmith's own coding-agent prompt, adding the wiring checklist to the Run an Experiment page also makes a second small model (gpt-6-luna) wire the experiment correctly more often, without lowering resilience or raising tokens.",
+  luna, 'official_control', [50], reachMetrics
+);
+const py = await feature('docs_variant_py', 'official_control', ['official_live_checklist_py'], "Python app: Flagsmith's agent prompt with today's page vs with the checklist in Python terms");
+const xPy = await experiment(
+  "Python: Flagsmith's prompt, today's page vs the page with the checklist",
+  "With Flagsmith's own coding-agent prompt and a Python (Flask) app, adding the wiring checklist, written for the Python SDK, to the Run an Experiment page makes small-model agents (gpt-5.4-mini) wire the experiment correctly more often, without lowering resilience or raising tokens.",
+  py, 'official_control', [50], reachMetrics
+);
+
 let started = null;
-const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt }[startWhich] ?? null;
+const target = { aa: xAA, main: xMain, v2: xV2, v3: xV3, prompt: xPrompt, luna: xLuna, py: xPy }[startWhich] ?? null;
 if (target && target.status !== 'running') started = await api(`/environments/${ENV}/experiments/${target.id}/start/`, 'POST');
 
 console.log(JSON.stringify({
@@ -146,4 +168,6 @@ console.log(JSON.stringify({
   v2: { id: xV2.id, status: started?.id === xV2.id ? started.status : xV2.status },
   v3: { id: xV3.id, status: started?.id === xV3.id ? started.status : xV3.status },
   prompt: { id: xPrompt.id, status: started?.id === xPrompt.id ? started.status : xPrompt.status },
+  luna: { id: xLuna.id, status: started?.id === xLuna.id ? started.status : xLuna.status },
+  py: { id: xPy.id, status: started?.id === xPy.id ? started.status : xPy.status },
 }, null, 2));

@@ -11,7 +11,7 @@ import 'dotenv/config';
 import http from 'node:http';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const exec = promisify(execFile);
@@ -207,6 +207,8 @@ function buildTrace(visitors, state, exposures, conversions, exposureIds) {
 // ---------- docker helpers ----------
 async function startApp(workspace, name, proxyPort, appPort, serverKey = process.env.FIXTURE_SERVER_KEY) {
   const ws = path.resolve(workspace);
+  // A Python app (the Flask copy of the fixture) runs in the Python image with `python app.py`.
+  const py = existsSync(path.join(ws, 'app.py')) && !existsSync(path.join(ws, 'package.json'));
   await exec('docker', ['rm', '-f', name]).catch(() => {});
   await exec('docker', [
     'run', '-d', '--init', '--name', name,
@@ -216,10 +218,10 @@ async function startApp(workspace, name, proxyPort, appPort, serverKey = process
     '-e', `FLAGSMITH_API_URL=http://host.docker.internal:${proxyPort}/api/v1/`,
     '-e', `FLAGSMITH_EVENTS_URL=http://host.docker.internal:${proxyPort}/api/`,
     '-e', 'PORT=3000',
-    'toggle-agent', 'sh', '-c',
-    // Run package.json's start command directly (not via npm), so SIGTERM reaches the app process.
-    'cp -a /src/. /app/ && cp -a /opt/fixture/node_modules /app/ && cd /app && ' +
-      'START=$(node -p "require(\'./package.json\').scripts.start") && exec $START',
+    ...(py ? ['toggle-agent-py', 'sh', '-c', 'cp -a /src/. /app/ && cd /app && exec python app.py'] : ['toggle-agent', 'sh', '-c',
+      // Run package.json's start command directly (not via npm), so SIGTERM reaches the app process.
+      'cp -a /src/. /app/ && cp -a /opt/fixture/node_modules /app/ && cd /app && ' +
+        'START=$(node -p "require(\'./package.json\').scripts.start") && exec $START']),
   ]);
 }
 async function waitUp(base, ms = 30000) {
@@ -248,7 +250,10 @@ export async function grade(workspace, opts = {}) {
   const { server, state, port: proxyPort } = await startProxy();
   const appPort = 20000 + Math.floor(Math.random() * 20000);
   const name = `grade-${process.pid}-${appPort}`;
-  const base = `http://localhost:${appPort}`;
+  // Flask's dev server listens on IPv4 only, and on Windows `localhost` tries IPv6 first, which stalls the
+  // first requests for about 3 s; Python apps are reached on 127.0.0.1. Node apps keep `localhost` as before.
+  const isPy = existsSync(path.join(path.resolve(workspace), 'app.py')) && !existsSync(path.join(path.resolve(workspace), 'package.json'));
+  const base = `http://${isPy ? '127.0.0.1' : 'localhost'}:${appPort}`;
   const checks = {};
   const notes = {};
 

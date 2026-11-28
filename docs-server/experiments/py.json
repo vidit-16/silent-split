@@ -1,0 +1,12 @@
+{
+  "flag": "docs_variant_py",
+  "control": "official_control",
+  "root": "../../pilot/docs",
+  "port": 4102,
+  "pages": {
+    "experimentation.md": {
+      "official_control": "control.md",
+      "official_live_checklist_py": "live_checklist_py.md"
+    }
+  }
+}
