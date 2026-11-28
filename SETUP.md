@@ -8,7 +8,7 @@
     docker compose -p toggle-flagsmith -f flagsmith/docker-compose.yml up -d
     docker compose -p toggle-flagsmith -f flagsmith/docker-compose.yml stop
     ```
-- Organisation **Toggle Wars** → project **toggle-experiment** (id 1) → environments **Development** (`5HWQXEsmJwGmHoeY3F8DhJ`) and **Production** (`5xqDBGz7xHr7uBAAyNgnJ6`).
+- Organisation **Toggle Wars** → project **toggle-experiment** (id 1) → environments **Development** (client key in your .env) and **Production** (client key in your .env).
 - Each environment has a **warehouse = Flagsmith database** (Postgres), status `connected`. Results compute in seconds locally; there's no hours-long wait like on Cloud.
 - `.env` holds the API URL, events URL, the Development server key, the environment key, the admin API key and the project id. It is gitignored.
 
