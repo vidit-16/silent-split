@@ -142,15 +142,15 @@ p + p { margin-top: 0.9em; }
 
 /* ---------- the idea: pinned fragment, changing state ---------- */
 .pinned { align-items: start; }
-.pinned .steps { grid-column: 1 / span 5; padding-bottom: 15vh; }
+.pinned .steps { grid-column: 1 / span 5; padding: 31vh 0 25vh; }
 .idea-head { font-size: var(--step-head); }
 .idea-intro { margin-top: 20px; max-width: 52ch; }
 .pinned .step { min-height: 55vh; display: flex; flex-direction: column; justify-content: center; }
 .pinned .step p:first-child { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--muted); max-width: 22ch; transition: color 300ms ease; }
 .pinned .step.active p:first-child { color: var(--ink); }
 .pinned .step p + p { font-size: 1rem; margin-top: 14px; max-width: 40ch; }
-.pinned .holder { grid-column: 7 / span 6; position: sticky; top: max(24px, calc(50vh - 300px)); }
-.pinned .board { background: var(--raised); padding: 48px; min-height: 600px; display: flex; flex-direction: column; justify-content: center; }
+.pinned .holder { grid-column: 7 / span 6; position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.pinned .board { background: var(--raised); padding: 32px; width: 100%; }
 .pinned .state { display: none; }
 .pinned .state.on { display: block; }
 
@@ -403,8 +403,8 @@ p + p { margin-top: 0.9em; }
   .tally dd { font-size: 18px; }
 
   .grid { display: block; }
-  .pinned .holder { position: static; margin: 32px calc(var(--margin) * -1) 0; }
-  .pinned .steps { padding-bottom: 0; }
+  .pinned .holder { position: static; height: auto; display: block; margin: 32px calc(var(--margin) * -1) 0; }
+  .pinned .steps { padding: 0; }
   .pinned .board { padding: 16px; min-height: 0; }
   .pinned .state { display: block; }
   .pinned .state + .state { margin-top: 16px; }

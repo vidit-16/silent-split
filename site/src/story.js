@@ -65,8 +65,16 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
     steps.forEach((s, j) => s.classList.toggle('active', j === i));
     states.forEach((s, j) => s.classList.toggle('on', j === i));
   };
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) set(Number(e.target.dataset.step)); }), { rootMargin: '-45% 0px -45% 0px' });
-  steps.forEach((s) => io.observe(s));
+  // A step is active once its heading has reached the middle of the screen.
+  let current = -1;
+  const pick = () => {
+    let i = 0;
+    steps.forEach((s, j) => { if (s.firstElementChild.getBoundingClientRect().top < innerHeight * 0.55) i = j; });
+    if (i !== current) { current = i; set(i); }
+  };
+  addEventListener('scroll', pick, { passive: true });
+  addEventListener('resize', pick);
+  pick();
 }
 
 // ---------- would you ship it? ----------
