@@ -179,13 +179,36 @@ const ROUNDS = [
     ] : [
       ['The third version', "Flagsmith's prompt, every tab kept", 'Runs 28 Nov', '50 runs planned'],
       ['Fourth version', 'Adds the events URL for self-hosted Flagsmith; three items made exact', 'Runs 28 Nov', '50 runs planned'],
-    ], decision: v4Decision(),
+    ], extra: v4Strip(), decision: v4Decision(),
   },
 ];
 
 // The rule registered in pilot/official/PROTOCOL_v4.md, applied to Flagsmith's numbers: ship only if wiring's
 // chance to win is at least 95% and no guardrail's interval lies wholly on the wrong side of zero (or, where
 // Flagsmith gives no inference, the fourth version's raw rate is worse).
+// Flagsmith's interval for wiring against zero, and how the failures moved: the way the judges asked for v4.
+function v4Strip() {
+  const w = N.flagsmith.official_v4?.metrics?.agent_wired_correctly?.inference?.official_live_v4;
+  if (!N.official_v4 || !w) return '';
+  const lo = -0.3, hi = 0.6, x = (v) => `${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+  const k = (arm, kind) => N.official_v4[arm].silent_kinds?.[kind] ?? 0;
+  const ids = (arm) => k(arm, 'new_identity_per_request') + k(arm, 'one_identity_ip') + k(arm, 'one_identity_constant');
+  return `<div class="band v4strip">
+          <div class="ci"><span class="lab">Wiring, fourth against third: Flagsmith's 95% interval</span>
+            <div class="track" role="img" aria-label="${esc(`Lift ${range(w)}; the interval crosses zero`)}">
+              <i class="zero" style="left:${x(0)}"><b>0</b></i>
+              <i class="whisk" style="left:${x(w.ci_low)};width:calc(${x(w.ci_high)} - ${x(w.ci_low)})"></i>
+              <i class="dot" style="left:${x(w.lift)}"></i>
+              <span class="end" style="left:${x(w.ci_low)}">${pct(w.ci_low)}</span><span class="end" style="left:${x(w.ci_high)}">${pct(w.ci_high)}</span>
+            </div>
+            <span class="lab">Chance to win ${(w.chance_to_win * 100).toFixed(1)}%. Needed 95%, set before the run. At 51 runs a version, wiring would have had to rise about 25 points, from 67% to over 90%, to clear it reliably.</span></div>
+          <div class="swap"><span class="lab">Where the failures went</span>
+            <p><span>Events never reached Flagsmith</span><b>${k('official_live_checklist', 'no_exposures')} → ${k('official_live_v4', 'no_exposures')}</b></p>
+            <p><span>Wrong visitor identity</span><b>${ids('official_live_checklist')} → ${ids('official_live_v4')}</b></p>
+            <span class="lab">v4's new item fixed the failure it was written for; some of the gain came back as identity mistakes.</span></div>
+        </div>`;
+}
+
 function v4Decision() {
   const rule = 'The fourth version replaces the third only if Flagsmith gives wiring a chance to win of at least 95% and no guardrail gets worse.';
   const f = N.flagsmith.official_v4;
@@ -392,6 +415,7 @@ ${NAV('story')}
     <div>
       ${ROUNDS.map((r, i) => `<div class="day${i === 2 ? ' on' : ''}" role="tabpanel" data-day="${i}">
         ${r.bands.map(([name, note, w, res]) => `<div class="band"><span class="t">${esc(name)}<small>${esc(note)}</small></span><span class="m">${esc(w)}<small>wired correctly</small></span><span class="m">${esc(res)}<small>survive Flagsmith down</small></span></div>`).join('')}
+        ${r.extra ?? ''}
         <div class="band decision"><span class="t">${esc(r.decision[0])}<small>${esc(r.decision[1])}</small></span></div>
       </div>`).join('\n      ')}
     </div>

@@ -272,6 +272,18 @@ p + p { margin-top: 0.9em; }
 .band .t small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
 .band .m { font-size: 15px; font-variant-numeric: tabular-nums; }
 .band .m small { display: block; color: var(--muted); font-size: 13px; }
+.band.v4strip { grid-template-columns: 3fr 2fr; gap: 40px; align-items: start; padding: 24px 20px 20px; }
+.v4strip .lab { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.v4strip .track { position: relative; height: 56px; margin: 10px 0 6px; }
+.v4strip .track i { position: absolute; display: block; }
+.v4strip .zero { top: 4px; bottom: 18px; width: 0; border-left: 1px dashed var(--muted); }
+.v4strip .zero b { position: absolute; top: -2px; left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.v4strip .whisk { top: 18px; height: 4px; background: var(--accent); border-radius: 2px; }
+.v4strip .dot { top: 13px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--accent); }
+.v4strip .end { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 13px; font-variant-numeric: tabular-nums; }
+.v4strip .swap p { display: flex; justify-content: space-between; gap: 16px; margin: 10px 0 0; font-size: 16px; }
+.v4strip .swap p b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v4strip .swap .lab:last-child { margin-top: 12px; }
 .band.decision { background: var(--accent); color: var(--accent-ink); }
 .band.decision .t { grid-column: 1 / -1; }
 .band.decision .t small { max-width: 90ch; font-size: 14px; margin-top: 4px; }
@@ -440,6 +452,7 @@ p + p { margin-top: 0.9em; }
   .agenda .day.on { margin-top: 12px; }
   .band { grid-template-columns: 1fr 1fr; padding: 16px; }
   .band .t { grid-column: 1 / -1; order: -1; }
+  .band.v4strip { grid-template-columns: 1fr; gap: 24px; }
 
 
   .trio, .also { grid-template-columns: 1fr; gap: 32px; margin-top: 32px; }
