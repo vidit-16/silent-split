@@ -16,12 +16,22 @@ repository. The agent needs the Flagsmith CLI (v2 or later) logged in to your in
 
 ## Safety
 
-- Every write is shown first and run only after the person approves that stage; approvals in the request count.
-- It never writes to an environment with `prod` in its name unless the person typed that name.
-- It reaches Flagsmith only through the CLI, never prints keys, and never reads a key out of the environment.
+- Every write is shown first, names its environment, and runs only after the person approves that stage; approvals
+  in the request count.
+- It writes only to the environment the person named. For one that looks like production (prod, live, main), it
+  confirms again before starting and before completing, even if the request approved them.
+- It reaches Flagsmith only through the CLI and never prints or reads keys.
 - It stops on the first failed Flagsmith call or check.
-- The ship rule is written down before any data: a variation ships only with at least 95% chance to be best on the
-  primary metric and no guardrail worse.
+- The ship rule is written down before any data: a variation ships only if, once the planned traffic is reached,
+  Flagsmith gives the primary metric at least the chosen chance to be best (95% suggested) and no guardrail's
+  interval lies wholly on the wrong side of zero.
+
+## Tested
+
+With `gpt-6-luna` (4 of 6 runs did the whole job) and `gpt-5.6-terra` (2 of 3), on a local self-hosted Flagsmith, with a Node.js app, in a POSIX shell, through Codex CLI: see
+`pilot/official/RESULTS_skill.md` for every run. Not tested: Flagsmith Cloud, the Python reference at run time,
+other agent harnesses. `gpt-5.4-mini` did not finish the skill in development runs, and in two of them it exposed a
+key, which is why the rules forbid reading keys at all.
 
 ## Token use
 

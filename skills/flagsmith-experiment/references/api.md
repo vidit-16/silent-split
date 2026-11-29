@@ -1,6 +1,6 @@
 # Request bodies
 
-All calls go through `flagsmith api <path> -X POST --input <file>`. `$ENV` is the environment's client key.
+All calls pipe the JSON body in: `printf '%s' '{...}' | flagsmith api <path> -X POST --input -`. `$ENV` is the environment's client key.
 
 ## Metric: `POST api/v1/environments/$ENV/experiment-metrics/`
 

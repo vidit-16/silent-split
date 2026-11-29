@@ -150,20 +150,29 @@ person reads every proposal before anything reaches Flagsmith. See `loop/README.
 ## The skill (Track 04)
 
 `skills/flagsmith-experiment/` is an Agent Skill that takes a coding agent through a whole experiment with the
-Flagsmith CLI, in five stages: agree the test and a ship rule; create the flag, variations, metric and draft
-experiment; wire the app with the checklist; prove the wiring, then start; read Flagsmith's verdict, apply the
-rule and complete. Every write is shown first and needs the person's approval (approvals in the request count);
-it never writes to an environment with `prod` in its name unless the person typed that name, reaches Flagsmith
-only through the CLI, and never prints or reads keys.
+Flagsmith CLI, in five stages: agree the test and a ship rule (the person's threshold, 95% suggested, read only once
+the planned traffic is in); create the flag, variations, metric and draft experiment; wire the app with the
+checklist; prove the wiring, then start; check the split, read Flagsmith's verdict, apply the rule and complete.
+Every write is shown first, names its environment and needs the person's approval (approvals in the request count).
+It writes only to the environment the person named, and anything that looks like production needs a fresh yes
+before starting and before completing. It reaches Flagsmith only through the CLI and never prints or reads keys.
 
-Run end to end with `gpt-6-luna` in the same sandbox and grader as every round (`pilot/run-skill.mjs`, each run in
-an empty "Skill demo" environment): 5 of 6 runs created everything, proved the wiring, started the experiment and
-were graded wired correctly with 6 of 6 checks; the sixth stopped safely before starting. No run wrote outside its
-environment or put a key in its log. Median tokens per complete run: 19,670 new input tokens (634,890 with the
-cached context re-read), 7,756 output, 11 CLI calls. A separate stage-5 run read experiment 27's results, found no
-verdict, kept control as the rule says and completed it: 10,261 new input tokens. `gpt-5.4-mini` never finished in
-five development runs, and in two it exposed a key, which is why the key now lives only in the shell's environment.
-Details, and every fix made along the way: `pilot/official/RESULTS_skill.md`.
+Run end to end on its final wording in the same sandbox and grader as every round (`pilot/run-skill.mjs`, each run
+in an empty "Skill demo" environment, every other environment snapshotted before and after):
+
+| Model | Runs | Created everything, proved the wiring, started it, graded wired correctly (6/6) |
+|---|---|---|
+| `gpt-6-luna` | 6 | 4 |
+| `gpt-5.6-terra` | 3 | 2 |
+
+The three stops: twice Codex refused an `rm` the agent put in its check and ended the run (the skill now says not
+to), and once an experiment body arrived empty. No run changed another environment or put a key in its log. Demo
+run (`gpt-6-luna`): 495,338 input tokens, of which 38,122 new (the rest is cached context, billed at a discount),
+9,550 output, 13 CLI calls, under 5 minutes. A stage-5 run read experiment 38's results, found no verdict, kept
+control as the rule says, completed it and offered to remove the flag call: 10,372 new input tokens. Tested on a
+self-hosted Flagsmith with a Node.js app only. `gpt-5.4-mini` never finished in development, and in two runs it
+exposed a key, which is why there is no credentials file and the skill forbids reading keys. Every run and every
+fix: `pilot/official/RESULTS_skill.md`.
 
 ## What's in the repo
 
